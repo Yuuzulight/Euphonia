@@ -1,6 +1,7 @@
 import type { RecordingDetail } from "../../types";
 import { MASC, FEM, zoneColor } from "../../zones";
 import { useThemeColors } from "../../theme/ThemeProvider";
+import { t } from "../../i18n";
 
 // Focused viz for "register at phrase boundaries": one dot per phrase ENDING,
 // plotted at its offset pitch, with the register floor drawn across. Pink dot =
@@ -42,7 +43,7 @@ export function PhraseEndingStrip({ detail }: { detail: RecordingDetail }) {
         strokeDasharray="5 4"
       />
       <text x={W - pad.r} y={y(floor) - 5} fontSize="10" fill={colors.zoneMascInk} textAnchor="end">
-        register floor {floor} Hz
+        {t("register floor {floor} Hz", { floor })}
       </text>
       {phrases.map((p, i) => (
         <g key={i}>
@@ -64,14 +65,13 @@ export function PhraseEndingStrip({ detail }: { detail: RecordingDetail }) {
             strokeWidth={1.5}
           >
             <title>
-              phrase {i + 1}: ended at {p.offset_hz} Hz —{" "}
-              {p.ended_in_register ? "landed in register 💕" : "fell out"}
+              {t("phrase {n}: ended at {hz} Hz — {outcome}", { n: i + 1, hz: p.offset_hz, outcome: p.ended_in_register ? t("landed in register 💕") : t("fell out") })}
             </title>
           </circle>
         </g>
       ))}
       <text x={pad.l} y={H - 6} fontSize="10" fill={colors.inkSoft}>
-        each dot = a phrase ending · blue = fell out of register
+        {t("each dot = a phrase ending · blue = fell out of register")}
       </text>
     </svg>
   );

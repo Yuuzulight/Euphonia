@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { ThemePicker } from "./ThemePicker";
+import { InputDevicePicker } from "./InputDevicePicker";
+import { t } from "../i18n";
 
 const GUIDE_STEPS = [
-  ["Go to Google AI Studio", "aistudio.google.com/apikey"],
-  ["Sign in with a Google account", ""],
-  ["Click \"Create API key\"", ""],
-  ["Copy the key and paste it below", ""],
+  [t("Go to Google AI Studio"), "aistudio.google.com/apikey"],
+  [t("Sign in with a Google account"), ""],
+  [t("Click \"Create API key\""), ""],
+  [t("Copy the key and paste it below"), ""],
 ] as const;
 
 export function OnboardingModal({
@@ -42,7 +44,7 @@ export function OnboardingModal({
       setError(
         err instanceof Error
           ? err.message
-          : "couldn't save key — check that encryption is available"
+          : t("couldn't save key — check that encryption is available")
       );
     }
   }
@@ -58,7 +60,7 @@ export function OnboardingModal({
     } catch (err) {
       setExporting(false);
       setExportError(
-        err instanceof Error ? err.message : "couldn't export recordings"
+        err instanceof Error ? err.message : t("couldn't export recordings")
       );
     }
   }
@@ -74,7 +76,7 @@ export function OnboardingModal({
     } catch (err) {
       setDeleting(false);
       setDeleteError(
-        err instanceof Error ? err.message : "couldn't delete recordings"
+        err instanceof Error ? err.message : t("couldn't delete recordings")
       );
     }
   }
@@ -82,12 +84,12 @@ export function OnboardingModal({
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true">
       <div className="modal onboarding">
-        <h2>⚙️ Settings</h2>
+        <h2>{t("⚙️ Settings")}</h2>
         <ThemePicker />
-        <h3>💗 Gemini key (optional)</h3>
+        <InputDevicePicker />
+        <h3>{t("💗 Gemini key (optional)")}</h3>
         <p>
-          Euphonia already writes a short insight for every take — no setup needed.
-          Add a free Gemini key for a richer, more personalized version instead:
+          {t("Euphonia already writes a short insight for every take — no setup needed. Add a free Gemini key for a richer, more personalized version instead:")}
         </p>
         <ol>
           {GUIDE_STEPS.map(([step, link], i) => (
@@ -106,46 +108,47 @@ export function OnboardingModal({
         </ol>
         <input
           type="password"
-          placeholder="paste your API key here"
+          aria-label={t("paste your API key here")}
+          placeholder={t("paste your API key here")}
           value={key}
           onChange={(e) => setKey(e.target.value)}
           disabled={saving}
         />
         {error && <p className="modal-error">{error}</p>}
         <div className="modal-actions">
-          <button onClick={onClose}>close</button>
+          <button onClick={onClose}>{t("close")}</button>
           <button onClick={save} disabled={saving || !key.trim()}>
-            {saving ? "saving…" : "save key"}
+            {saving ? t("saving…") : t("save key")}
           </button>
         </div>
 
         <div className="backup-zone">
-          <p className="danger-zone-label">back up</p>
+          <p className="danger-zone-label">{t("back up")}</p>
           <button className="backup-btn" onClick={exportBackup} disabled={exporting}>
-            {exporting ? "saving…" : "💾 export all recordings"}
+            {exporting ? t("saving…") : t("💾 export all recordings")}
           </button>
-          {exportPath && <p className="backup-success">saved to {exportPath}</p>}
+          {exportPath && <p className="backup-success">{t("saved to {path}", { path: exportPath })}</p>}
           {exportError && <p className="modal-error">{exportError}</p>}
         </div>
 
         <div className="danger-zone">
-          <p className="danger-zone-label">danger zone</p>
+          <p className="danger-zone-label">{t("danger zone")}</p>
           {!deleteConfirming ? (
             <button className="danger-btn" onClick={() => setDeleteConfirming(true)}>
-              🗑️ delete all recordings
+              {t("🗑️ delete all recordings")}
             </button>
           ) : (
             <div className="danger-confirm">
-              <span>delete every recording? this can't be undone — export a backup above first if you want to keep them.</span>
+              <span>{t("delete every recording? this can't be undone — export a backup above first if you want to keep them.")}</span>
               <button className="rec-confirm-yes" onClick={deleteAll} disabled={deleting}>
-                {deleting ? "deleting…" : "yes, delete everything"}
+                {deleting ? t("deleting…") : t("yes, delete everything")}
               </button>
               <button
                 className="rec-confirm-no"
                 onClick={() => setDeleteConfirming(false)}
                 disabled={deleting}
               >
-                cancel
+                {t("cancel")}
               </button>
             </div>
           )}

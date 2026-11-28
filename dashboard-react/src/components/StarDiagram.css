@@ -1,0 +1,11 @@
+.star { width: 100%; max-width: 420px; margin: 0 auto; }
+.star svg { display: block; width: 100%; height: auto; overflow: visible; }
+.star .star-cap { font-size: 12px; color: var(--ink-soft); margin: 4px 0 0; text-align: center; }
+.star .star-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; font-size: 12px; margin: 6px 0 0; padding: 0; list-style: none; }
+.star .star-legend li { display: inline-flex; align-items: center; gap: 5px; }
+.star .star-legend i { width: 18px; height: 0; border-top: 3px solid; display: inline-block; }
+.star .star-legend i.dash { border-top-style: dashed; }
+@media (prefers-reduced-motion: no-preference) {
+  .star .star-take { animation: star-in 0.5s ease-out both; transform-origin: center; transform-box: fill-box; }
+}
+@keyframes star-in { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }

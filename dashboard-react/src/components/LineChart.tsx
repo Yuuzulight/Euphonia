@@ -1,4 +1,6 @@
+import { formatTick } from "../lib/formatTick";
 import { useThemeColors } from "../theme/ThemeProvider";
+import { t } from "../i18n";
 
 export interface Point {
   label: number;
@@ -36,7 +38,7 @@ export function LineChart({ points, color, band, bandColor, bands }: Props) {
   const vals = points
     .map((p) => p.y)
     .filter((v): v is number => v !== null && v !== undefined);
-  if (!vals.length) return <div className="cap">no data yet</div>;
+  if (!vals.length) return <div className="cap">{t("no data yet")}</div>;
 
   let min = Math.min(...vals);
   let max = Math.max(...vals);
@@ -103,7 +105,7 @@ export function LineChart({ points, color, band, bandColor, bands }: Props) {
           fill={colors.inkSoft}
           textAnchor="end"
         >
-          {Math.round(v)}
+          {formatTick(v, max - min)}
         </text>
       ))}
       <path

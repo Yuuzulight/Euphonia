@@ -1,0 +1,24 @@
+.tract { margin: 8px 0; padding: 0; }
+.tract-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tract-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.tract-col { flex: 1 1 0; min-width: 0; max-width: 260px; text-align: center; }
+.tract-col p { font-size: 13px; line-height: 1.35; margin: 4px 0 0; color: var(--ink); }
+.tract-svg { display: block; width: 100%; height: auto; max-height: 220px; }
+.tract-dark { --tract: var(--zone-masc); }
+.tract-bright { --tract: var(--zone-fem); }
+.tract-head { fill: none; stroke: var(--ink-soft); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.tract-tube, .tract-tube-edge { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.tract-tube-edge { stroke: var(--ink); stroke-width: 16; }
+.tract-tube { stroke: var(--tract); stroke-width: 12; }
+.tract-tongue { fill: var(--card); stroke: var(--ink); stroke-width: 2; }
+.tract-lips { fill: var(--card); stroke: var(--ink); stroke-width: 2.5; }
+.tract-larynx { fill: var(--card); stroke: var(--ink); stroke-width: 3; }
+.tract-arrow { flex: 0 0 36px; width: 36px; fill: none; stroke: var(--ink-soft); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.tract-legend { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.45; color: var(--ink); }
+.tract-legend li { margin: 2px 0; }
+.tract figcaption { text-align: center; font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
+@media (max-width: 520px) {
+  .tract-row { flex-direction: column; }
+  .tract-col { max-width: 240px; width: 100%; flex: none; }
+  .tract-arrow { transform: rotate(90deg); }
+}
