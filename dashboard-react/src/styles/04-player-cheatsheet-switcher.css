@@ -1,0 +1,215 @@
+/* ---- themed waveform player (wavesurfer) ---- */
+.player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 9px 13px;
+  background: var(--bg-base);
+  border-radius: 16px;
+  transition: box-shadow 0.18s ease, background 0.18s ease;
+}
+.player:hover {
+  background: var(--bg-base);
+  box-shadow: 0 6px 18px rgba(var(--shadow-rgb), 0.16);
+}
+.player .wave {
+  cursor: pointer;
+}
+.player .play {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--on-accent);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 3px 8px rgba(var(--accent-glow-rgb), 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease;
+}
+.player .play:hover {
+  transform: scale(1.06);
+}
+.player .play:active {
+  transform: scale(0.95);
+}
+.player .wave {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.player .time {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.player .time span {
+  opacity: 0.65;
+}
+.player .vol {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.player .vol input[type="range"] {
+  width: 62px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+@media (max-width: 520px) {
+  .player .vol {
+    display: none;
+  }
+}
+.player .dl {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-accent);
+  background: rgba(var(--overlay-rgb), 0.7);
+  border: 1.5px solid var(--bg-glow-1);
+  text-decoration: none;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+.player .dl:hover {
+  background: var(--card);
+  border-color: var(--accent);
+  transform: translateY(1px);
+}
+.player .dl:active {
+  transform: scale(0.94);
+}
+
+/* ---- cheat sheet ---- */
+details.cheat {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  border: 2px solid var(--line);
+  padding: 4px 20px;
+  margin-top: 4px;
+}
+details.cheat summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 18px;
+  color: var(--ink-heading);
+  padding: 12px 0;
+  font-weight: 700;
+  user-select: none;
+}
+details.cheat summary::-webkit-details-marker {
+  display: none;
+}
+details.cheat summary::after {
+  content: " ▾";
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+details.cheat[open] summary::after {
+  content: " ▴";
+}
+.gloss {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+  padding: 6px 0 18px;
+}
+.gloss-item {
+  background: var(--bg-base);
+  border-radius: 16px;
+  padding: 14px;
+}
+.gloss-item h4 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--ink-strong);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.gloss-item p {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.gloss-item .guide {
+  font-size: 12px;
+  color: var(--ink-strong);
+  background: var(--card);
+  border-radius: 10px;
+  padding: 6px 9px;
+  margin-bottom: 6px;
+}
+.gloss-item .tip {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.gloss-note {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-style: italic;
+  background: var(--card-2);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.empty {
+  text-align: center;
+  color: var(--ink-soft);
+  padding: 50px 20px;
+}
+footer {
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 12px;
+  margin-top: 50px;
+}
+a.legend-link {
+  color: var(--ink-accent);
+}
+
+/* ---- recording switcher ---- */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 4px 0 8px;
+}
+.picker .picker-label {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-right: 2px;
+}
+.picker button {
+  font-family: inherit;
+  cursor: pointer;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 13px;
+  box-shadow: var(--shadow);
+  transition: color 0.15s, background 0.15s;
+}
+.picker button:hover {
+  color: var(--ink-accent);
+}
+.picker button.active {
+  background: linear-gradient(135deg, var(--bg-glow-1), var(--bg-glow-2));
+  color: var(--ink-accent);
+  font-weight: 700;
+}
+
