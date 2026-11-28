@@ -1,0 +1,402 @@
+/* ---- touch targets ----
+   Keyed off the pointer, not the viewport: a 34px button is fine under a mouse
+   at any width and wrong under a thumb at any width. This never matches a
+   normal desktop, which is what keeps the desktop app unchanged.
+   44px is the Apple HIG / Material floor, applied as min-width/min-height so
+   layout keeps flowing normally around the grown box. For controls that were
+   already a fixed-size circle (.settings-btn, .theme-toggle, .mm-close,
+   .player .play, .player .dl) the rendered circle grows right along with the
+   hit area -- min-width/min-height beats a smaller width/height by the CSS
+   cascade, so there is no separate "grow the circle" step. That is intended
+   on touch, not a side effect: a bigger circle is also a bigger, easier
+   target to see and press. The one control on this branch that visually
+   stays put while its hit area grows is `.mm-ref` below, because unlike
+   these buttons its rendered size encodes real data (a position on a
+   measurement scale), not just a clickable icon. */
+@media (pointer: coarse) {
+  .settings-btn,
+  .theme-toggle,
+  .mm-close,
+  .rec-delete,
+  .player .play,
+  .player .dl,
+  .player .vol input[type="range"],
+  .picker button,
+  .record-panel button,
+  .insight-placeholder button,
+  .mm-take.is-clickable,
+  .mm-player-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* The reference markers sit ON a measurement scale -- a 3px stem is the
+     mark, and widening it would misstate where the voice actually falls. So
+     the mark keeps its size and an invisible pseudo-element takes the taps. */
+  .mm-ref {
+    /* the stem is 3x16; the pad has to come from somewhere that does not
+       affect layout, hence the absolutely-positioned overlay below */
+    z-index: 1;
+  }
+  .mm-ref::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    /* 44 tall because vertical space is free here, but only 14 wide: adjacent
+       markers sit as little as 0.6px apart on the scale, and every overlay
+       shares z-index: 1, so DOM order -- not proximity -- decides which one
+       wins a tap in the overlap. A 44px-wide overlay would swallow several
+       neighbours outright. 14px does not avoid that overlap, only shrinks
+       it: at worst it still reaches into roughly the nearest four markers on
+       either side, so a mis-tap near a dense cluster can still play an
+       adjacent reference voice instead of the intended one. That residual
+       risk is accepted as better than the alternative -- 44px would make
+       dense clusters harder to hit correctly, not easier -- and better than
+       the bare 3px mark, which had no forgiving margin at all. */
+    width: 14px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-backdrop, .mm-card { animation: none; }
+}
+
+/* ── onboarding modal ────────────────────────────────────────────────── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(var(--scrim-rgb), 0.32);
+  backdrop-filter: blur(6px) saturate(1.1);
+  -webkit-backdrop-filter: blur(6px) saturate(1.1);
+  animation: modal-fade 0.2s ease both;
+}
+
+@keyframes modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal {
+  width: min(500px, 100%);
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--card);
+  border-radius: 26px;
+  border: 2px solid var(--line);
+  box-shadow: 0 24px 60px rgba(var(--modal-shadow-rgb), 0.34);
+  padding: 28px;
+  animation: modal-slide 0.34s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+@keyframes modal-slide {
+  from { opacity: 0; transform: scale(0.86) translateY(14px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  color: var(--ink-accent);
+}
+
+.modal.onboarding h3 {
+  margin: 20px 0 8px;
+  font-size: 16px;
+  color: var(--ink-accent);
+}
+
+.theme-picker { display: grid; gap: 14px; margin-bottom: 20px; }
+.theme-group { border: none; margin: 0; padding: 0; }
+.theme-group legend {
+  font-size: 11px; font-weight: 800; color: var(--ink-soft);
+  padding: 0; margin-bottom: 7px;
+}
+.theme-mode, .theme-swatch {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 0 8px 8px 0; padding: 6px 12px;
+  border-radius: 999px; background: var(--card-2); color: var(--ink);
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  border: 2px solid transparent;
+}
+.theme-mode.is-on, .theme-swatch.is-on { border-color: var(--accent); }
+.theme-mode input, .theme-swatch input {
+  position: absolute; opacity: 0; width: 0; height: 0;
+}
+.theme-mode:focus-within, .theme-swatch:focus-within {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.theme-chip {
+  width: 22px; height: 22px; border-radius: 7px; display: grid;
+  place-items: center; background: var(--bg-base); border: 1px solid var(--line);
+}
+.theme-chip i {
+  width: 9px; height: 9px; border-radius: 3px; background: var(--accent);
+}
+
+.modal > p {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.modal ol {
+  margin: 0 0 20px;
+  padding-left: 20px;
+  font-size: 13.5px;
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+.modal li {
+  margin-bottom: 8px;
+}
+
+.modal a {
+  color: var(--ink-accent);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+
+.modal a:hover {
+  color: var(--accent-soft);
+  text-decoration: underline;
+}
+
+.modal input[type="password"],
+.modal input[type="text"] {
+  width: 100%;
+  padding: 12px 14px;
+  margin: 0 0 16px;
+  border: 2px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--card);
+  font-size: 14px;
+  color: var(--ink);
+  font-family: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  box-sizing: border-box;
+}
+
+.modal input[type="password"]:focus,
+.modal input[type="text"]:focus {
+  border-color: var(--accent);
+  background: var(--card);
+}
+
+.modal input[type="password"]:disabled,
+.modal input[type="text"]:disabled {
+  background: var(--control-disabled);
+  color: var(--ink-soft);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.modal button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.modal button:first-child {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1.5px solid var(--line-soft);
+}
+
+.modal button:first-child:hover {
+  background: var(--card);
+  border-color: var(--ink-soft);
+}
+
+.modal button:last-child {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--on-accent);
+  box-shadow: 0 4px 12px rgba(var(--accent-glow-rgb), 0.35);
+}
+
+.modal button:last-child:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(var(--accent-glow-rgb), 0.45);
+}
+
+.modal button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.modal-error {
+  margin: -12px 0 16px;
+  padding: 10px 13px;
+  background: var(--danger-bg);
+  border: 1.5px solid var(--danger-border);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--danger);
+  line-height: 1.4;
+}
+
+.backup-zone {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1.5px dashed var(--line-soft);
+}
+.backup-btn {
+  border: 1.5px solid var(--bg-glow-2);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  color: var(--ink-strong);
+  background: var(--control-bg);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.backup-btn:hover:not(:disabled) {
+  background: var(--bg-base);
+}
+.backup-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.backup-success {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--success);
+  background: var(--success-bg);
+  border: 1.5px solid var(--success-border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  word-break: break-all;
+}
+
+.danger-zone {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1.5px dashed var(--line-soft);
+}
+.danger-zone-label {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.danger-btn {
+  border: 1.5px solid var(--danger-border);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-family: inherit;
+  color: var(--danger);
+  background: var(--control-bg);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.danger-btn:hover {
+  background: var(--danger-bg);
+}
+
+/* ---- affordances that hover was doing the work for ----
+   (hover: none) means no pointer can ever hover here, so anything resting in a
+   dimmed "discover me by hovering" state stays dimmed forever. Decorative
+   hover states (background, transform, shadow) need no equivalent and are
+   deliberately not listed. */
+@media (hover: none) {
+  .rec-delete {
+    opacity: 1;
+  }
+  /* .mm-ref-spk (the speaker badge on a playable reference tick) also sits at
+     opacity: 0 until :hover, but it is deliberately NOT given an equivalent
+     here: it has pointer-events: none (it's a decoration on .mm-ref, not an
+     affordance of its own), its own comment notes the banner above the ref
+     list already tells you playability before you ever hover, and
+     .mm-ref.is-playing .mm-ref-spk already reveals it on touch once a segment
+     is actually tapped and playing. Forcing it visible at rest would be
+     replacing a mouse-only preview with clutter, not fixing a gap. */
+}
+
+/* teleprompter */
+.teleprompter {
+  margin: 18px auto 0;
+  max-width: 520px;
+}
+.teleprompter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-bottom: 10px;
+}
+.teleprompter-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 200px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.teleprompter-controls select,
+.teleprompter-controls input[type="range"] {
+  accent-color: var(--accent-soft);
+}
+.teleprompter-controls select {
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--control-bg);
+  color: var(--ink);
+  font: inherit;
+}
+.teleprompter-controls select:disabled,
+.teleprompter-controls input:disabled {
+  background: var(--control-disabled);
+  opacity: 0.7;
+}
+.teleprompter-controls select:focus-visible,
+.teleprompter-controls input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.teleprompter-viewport {
+  height: 180px;
+  overflow: hidden;
+  padding: 0 18px;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+}
+.teleprompter-text {
+  padding: 14px 0;
+  color: var(--ink);
+  font-size: 26px;
+  line-height: 1.5;
+  will-change: transform;
+}
+
+.picker button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
