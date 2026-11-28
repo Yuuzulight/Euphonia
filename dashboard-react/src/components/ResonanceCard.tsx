@@ -3,6 +3,7 @@ import { F2_ZONES, F3_ZONES, zoneOf, fmt } from "../zones";
 import { FormantGauge } from "./FormantGauge";
 import { Note } from "../annotations/AnnotationsProvider";
 import type { MetricKey } from "../metrics";
+import { t } from "../i18n";
 
 interface ResonanceCardProps {
   r: Recording;
@@ -54,7 +55,7 @@ export function ResonanceCard({ r, onExpand }: ResonanceCardProps) {
       </p>
       <FormantGauge
         name="F2"
-        desc="main brightness cue"
+        desc={t("main brightness cue")}
         value={f.f2_hz}
         zones={F2_ZONES}
         lo={1100}
@@ -64,7 +65,7 @@ export function ResonanceCard({ r, onExpand }: ResonanceCardProps) {
       />
       <FormantGauge
         name="F3"
-        desc="supports brightness"
+        desc={t("supports brightness")}
         value={f.f3_hz}
         zones={F3_ZONES}
         lo={2100}

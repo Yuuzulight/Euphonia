@@ -2,9 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FiVolume2 } from "react-icons/fi";
 import type { Recording, ReferenceVoice } from "../types";
 import type { MetricDef } from "../metrics";
-import { MASC, FEM, zoneColor, fmt } from "../zones";
+import { MASC, FEM, zoneColor, zoneName, fmt } from "../zones";
 import { WaveformPlayer } from "./WaveformPlayer";
 import { useThemeColors } from "../theme/ThemeProvider";
+import { t } from "../i18n";
 
 interface Props {
   metric: MetricDef;
@@ -143,7 +144,7 @@ export function MetricModal({
         lane: 0,
         key: `take-${r.id}`,
         audio: r.audio ?? undefined,
-        playTitle: `take #${r.id} — ${r.label}`,
+        playTitle: t("take #{id} — {label}", { id: r.id, label: r.label }),
         downloadName: `voice-take-${r.id}`,
       };
     })
@@ -191,15 +192,15 @@ export function MetricModal({
         ref={cardRef}
         role="dialog"
         aria-modal="true"
-        aria-label={`${metric.title} reference scale`}
+        aria-label={t("{title} reference scale", { title: metric.title })}
         onClick={(e) => e.stopPropagation()}
       >
-        <button className="mm-close" onClick={onClose} aria-label="close">
+        <button className="mm-close" onClick={onClose} aria-label={t("close")}>
           ✕
         </button>
 
         <div className="mm-head">
-          <h3>{metric.title} reference scale</h3>
+          <h3>{t("{title} reference scale", { title: metric.title })}</h3>
           <p>{metric.blurb}</p>
         </div>
 
@@ -211,51 +212,49 @@ export function MetricModal({
             className="mm-takes"
             style={{ height: TAKE_GAP + DOT_R + takeLanes * TAKE_ROW }}
           >
-            {takeTicks.map((t, i) => (
+            {takeTicks.map((tk, i) => (
               <div
                 key={`t${i}`}
-                className={`mm-take${t.active ? " is-active" : ""}${
-                  t.audio ? " is-clickable" : ""
-                }${selected?.key === t.key ? " is-playing" : ""}`}
+                className={`mm-take${tk.active ? " is-active" : ""}${
+                  tk.audio ? " is-clickable" : ""
+                }${selected?.key === tk.key ? " is-playing" : ""}`}
                 style={{
-                  left: `${t.pct}%`,
-                  bottom: TAKE_GAP + t.lane * TAKE_ROW,
+                  left: `${tk.pct}%`,
+                  bottom: TAKE_GAP + tk.lane * TAKE_ROW,
                 }}
-                onClick={t.audio ? () => play(t) : undefined}
-                role={t.audio ? "button" : undefined}
-                tabIndex={t.audio ? 0 : undefined}
+                onClick={tk.audio ? () => play(tk) : undefined}
+                role={tk.audio ? "button" : undefined}
+                tabIndex={tk.audio ? 0 : undefined}
                 onKeyDown={
-                  t.audio
+                  tk.audio
                     ? (e) => {
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
-                          play(t);
+                          play(tk);
                         }
                       }
                     : undefined
                 }
                 aria-label={
-                  t.audio
-                    ? `Play take ${t.label}${
-                        selected?.key === t.key ? " (now playing)" : ""
-                      }`
+                  tk.audio
+                    ? t("Play take {label}", { label: tk.label }) + (selected?.key === tk.key ? t(" (now playing)") : "")
                     : undefined
                 }
-                title={`take ${t.label} · ${fmt(
-                  Math.round(t.v * 10) / 10,
-                )}${metric.unit}${t.audio ? " · 🔊 click to hear it" : ""}`}
+                title={`${t("take {label}", { label: tk.label })} · ${fmt(
+                  Math.round(tk.v * 10) / 10,
+                )}${metric.unit}${tk.audio ? t(" · 🔊 click to hear it") : ""}`}
               >
                 {/* dashed guide from this dot straight down to the bar */}
                 <span
                   className="mm-guide"
-                  style={{ height: TAKE_GAP + t.lane * TAKE_ROW + DOT_R }}
+                  style={{ height: TAKE_GAP + tk.lane * TAKE_ROW + DOT_R }}
                 />
                 <span className="mm-take-dot">
-                  {t.audio && (
+                  {tk.audio && (
                     <FiVolume2 className="mm-spk" aria-hidden="true" />
                   )}
                 </span>
-                <span className="mm-take-label">{t.label}</span>
+                <span className="mm-take-label">{tk.label}</span>
               </div>
             ))}
           </div>
@@ -275,7 +274,7 @@ export function MetricModal({
                     background: zoneColor(z.color, colors),
                   }}
                 >
-                  <span className="mm-seg-name">{z.name}</span>
+                  <span className="mm-seg-name">{zoneName(z)}</span>
                 </div>
               );
             })}
@@ -285,39 +284,37 @@ export function MetricModal({
               uniform height (a light backdrop showing where real voices sit) */}
           {refTicks.length > 0 && (
             <div className="mm-row mm-row-ref">
-              {refTicks.map((t, i) => (
+              {refTicks.map((tk, i) => (
                 <div
                   key={`r${i}`}
-                  className={`mm-ref mm-ref-${t.kind}${
-                    t.audio ? " is-clickable" : ""
-                  }${selected?.key === t.key ? " is-playing" : ""}`}
-                  style={{ left: `${t.pct}%` }}
-                  onClick={t.audio ? () => play(t) : undefined}
-                  role={t.audio ? "button" : undefined}
-                  tabIndex={t.audio ? 0 : undefined}
+                  className={`mm-ref mm-ref-${tk.kind}${
+                    tk.audio ? " is-clickable" : ""
+                  }${selected?.key === tk.key ? " is-playing" : ""}`}
+                  style={{ left: `${tk.pct}%` }}
+                  onClick={tk.audio ? () => play(tk) : undefined}
+                  role={tk.audio ? "button" : undefined}
+                  tabIndex={tk.audio ? 0 : undefined}
                   onKeyDown={
-                    t.audio
+                    tk.audio
                       ? (e) => {
                           if (e.key === "Enter" || e.key === " ") {
                             e.preventDefault();
-                            play(t);
+                            play(tk);
                           }
                         }
                       : undefined
                   }
                   aria-label={
-                    t.audio
-                      ? `Play reference voice ${t.label}${
-                          selected?.key === t.key ? " (now playing)" : ""
-                        }`
+                    tk.audio
+                      ? t("Play reference voice {label}", { label: tk.label }) + (selected?.key === tk.key ? t(" (now playing)") : "")
                       : undefined
                   }
-                  title={`${t.label} · ${fmt(Math.round(t.v))}${metric.unit}${
-                    t.audio ? " · 🔊 click to hear it" : ""
+                  title={`${tk.label} · ${fmt(Math.round(tk.v))}${metric.unit}${
+                    tk.audio ? t(" · 🔊 click to hear it") : ""
                   }`}
                 >
                   <span className="mm-ref-stem" />
-                  {t.audio && (
+                  {tk.audio && (
                     <FiVolume2 className="mm-ref-spk" aria-hidden="true" />
                   )}
                 </div>
@@ -346,7 +343,7 @@ export function MetricModal({
               <button
                 className="mm-player-close"
                 onClick={() => setSelected(null)}
-                aria-label="close player"
+                aria-label={t("close player")}
               >
                 ✕
               </button>
@@ -368,22 +365,22 @@ export function MetricModal({
 
         <div className="mm-legend">
           <span>
-            <i className="mm-key mm-key-take" /> your takes
+            <i className="mm-key mm-key-take" /> {t("your takes")}
           </span>
           {metric.showRefs ? (
             <>
               <span>
                 <i className="mm-key mm-key-fem" style={{ background: zoneColor(FEM, colors) }} />{" "}
-                women's voices
+                {t("women's voices")}
               </span>
               <span>
                 <i className="mm-key mm-key-masc" style={{ background: zoneColor(MASC, colors) }} />{" "}
-                men's voices
+                {t("men's voices")}
               </span>
             </>
           ) : (
             <span className="mm-legend-note">
-              reference voices shown on gendered metrics (Pitch, Weight)
+              {t("reference voices shown on gendered metrics (Pitch, Weight)")}
             </span>
           )}
         </div>

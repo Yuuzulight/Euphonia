@@ -3,6 +3,7 @@ import WavesurferPlayer from "@wavesurfer/react";
 import type WaveSurfer from "wavesurfer.js";
 import Hover from "wavesurfer.js/dist/plugins/hover.esm.js";
 import { useThemeColors } from "../theme/ThemeProvider";
+import { t } from "../i18n";
 
 // Themed waveform player (wavesurfer.js) — replaces the native <audio> bar so
 // playback matches the pastel theme AND shows the take's actual voice shape.
@@ -122,7 +123,7 @@ export function WaveformPlayer({ src, duration, downloadName }: PlayerProps) {
     <div className="player">
       <button
         className="play"
-        aria-label={playing ? "Pause" : "Play"}
+        aria-label={playing ? t("Pause") : t("Play")}
         onClick={() => ws?.playPause()}
       >
         {playing ? (
@@ -179,7 +180,7 @@ export function WaveformPlayer({ src, duration, downloadName }: PlayerProps) {
           max={1}
           step={0.02}
           value={vol}
-          aria-label="Volume"
+          aria-label={t("Volume")}
           onChange={(e) => {
             const v = Number(e.target.value);
             setVol(v);
@@ -192,8 +193,8 @@ export function WaveformPlayer({ src, duration, downloadName }: PlayerProps) {
         className="dl"
         href={url}
         download={`${downloadName ?? "voice-sample"}.${ext}`}
-        aria-label="Download this voice sample"
-        title="Download this voice sample"
+        aria-label={t("Download this voice sample")}
+        title={t("Download this voice sample")}
       >
         <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
           <path

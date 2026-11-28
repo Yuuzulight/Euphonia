@@ -1,4 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { AppTabs } from "./components/AppTabs";
+import { parseTab, canSwitch, type TabId } from "./lib/tabs";
+import { nextLesson, loadDone } from "./lessons/lessons";
+import { setActive } from "./audio/activeSet";
 import type { Recording, ReferenceVoice } from "./types";
 import {
   PITCH_ZONES,
@@ -11,10 +15,12 @@ import {
   FEM,
   zoneOf,
   zoneColor,
+  zoneName,
   fmt,
   type Zone,
 } from "./zones";
 import { StatCard } from "./components/StatCard";
+import { StarDiagram } from "./components/StarDiagram";
 import { MetricModal } from "./components/MetricModal";
 import { METRICS, type MetricKey } from "./metrics";
 import { ResonanceCard } from "./components/ResonanceCard";
@@ -24,7 +30,14 @@ import { RecordingCard } from "./components/RecordingCard";
 import { CheatSheet } from "./components/CheatSheet";
 import { RegisterSection } from "./components/RegisterSection";
 import { RecordButton } from "./components/RecordButton";
+import { Teleprompter } from "./components/Teleprompter";
+import { Singing } from "./pages/Singing";
+import { Progress } from "./components/Progress";
+import { LiveScreen } from "./components/LiveScreen";
+import { LessonsView } from "./components/LessonsView";
+import { ReferenceImport } from "./components/ReferenceImport";
 import { ThemeToggle } from "./components/ThemeToggle";
+import { LangToggle } from "./components/LangToggle";
 import { TitleBar } from "./components/TitleBar";
 import { UpdateBanner } from "./components/UpdateBanner";
 import { GeneratedInsight } from "./components/GeneratedInsight";
@@ -47,6 +60,7 @@ import {
   CardsIcon,
   BulbIcon,
 } from "./components/icons";
+import { t } from "./i18n";
 
 export function App() {
   const colors = useThemeColors();
@@ -59,6 +73,25 @@ export function App() {
     null,
   );
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [tab, setTab] = useState<TabId>(() => {
+    try {
+      return parseTab(localStorage.getItem("vc:tab"));
+    } catch {
+      return "today";
+    }
+  });
+  const [lessonId, setLessonId] = useState<number | undefined>();
+  const [recording, setRecording] = useState(false);
+  // ids of the Singing / phrase-match recorders that are recording right now
+  const [practiceIds, setPracticeIds] = useState<ReadonlySet<string>>(new Set());
+  const reportPracticing = useCallback(
+    (id: string, on: boolean) => setPracticeIds((s) => setActive(s, id, on)),
+    [],
+  );
+
+  // bumped after every saved result so Progress reloads
+  const [refreshKey, setRefreshKey] = useState(0);
+  const onSaved = useCallback(() => setRefreshKey((k) => k + 1), []);
 
   function refetchRecordings() {
     const load = isBrowserMode
@@ -114,6 +147,15 @@ export function App() {
       .catch(() => setReferences([]));
   }, []);
 
+  // switching tabs would unmount a running recorder and lose the take
+  const locked = recording || practiceIds.size > 0;
+  const goTab = (t: TabId) => {
+    if (!canSwitch(locked, tab, t)) return;
+    // a lesson id only applies to the switch that carried it; plain tab clicks drop it
+    if (t !== "lessons") setLessonId(undefined);
+    setTab(t);
+  };
+
   const openModal = (key: MetricKey, rect: DOMRect) => setModal({ key, rect });
 
   const R = recordings ?? [];
@@ -139,14 +181,15 @@ export function App() {
             <h1>
               <EuphoniaIcon title="Euphonia" /> Euphonia
             </h1>
-            <p>finding the sound that feels like you 💗✨</p>
+            <p>{t("finding the sound that feels like you 💗✨")}</p>
           </div>
           <div style={{ position: "absolute", top: 0, right: 0, display: "flex", gap: 6 }}>
             <ThemeToggle />
+            <LangToggle disabled={locked} />
             <button
               className="settings-btn"
               onClick={() => setShowOnboarding(true)}
-              title="Settings"
+              title={t("Settings")}
             >
               ⚙️
             </button>
@@ -160,32 +203,50 @@ export function App() {
         )}
       </header>
 
-      <RecordButton onRecorded={refetchRecordings} />
-
       {error && (
         <div className="empty">
-          couldn't load recordings 🌧️
+          {t("couldn't load recordings 🌧️")}
           <br />
           {error}
         </div>
       )}
 
+      <AppTabs active={tab} onChange={goTab} locked={locked} />
+      <div className="tab-panel" id="tab-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+
+      {tab === "today" && <TodayTab onOpenLesson={(id) => { setLessonId(id); goTab("lessons"); }} onListen={() => goTab("live")} />}
+
+      {tab === "live" && <LiveScreen />}
+
+      {tab === "lessons" && <LessonsView openId={lessonId} />}
+
+      {tab === "progress" && <Progress refreshKey={refreshKey} />}
+
+      {tab === "takes" && (
+      <>
+      <div className="takes-layout">
+      <aside className="takes-rail">
+      <RecordButton onRecorded={refetchRecordings} onRecordingChange={setRecording} />
+
       {/* recording switcher */}
       {R.length > 1 && (
-        <div className="picker">
-          <span className="picker-label">viewing:</span>
+        <div className="takes-list" role="group" aria-label={t("Your takes")}>
           {[...R].reverse().map((r) => (
             <button
               key={r.id}
-              className={active && r.id === active.id ? "active" : ""}
+              type="button"
+              aria-current={active && r.id === active.id ? "true" : undefined}
               onClick={() => setSelectedId(r.id)}
             >
-              #{r.id} · {r.label}
-              {latest && r.id === latest.id ? " 🌟" : ""}
+              <span className="take-name">#{r.id} · {r.label}</span>
+              {latest && r.id === latest.id && <span className="cap">{t("latest")}</span>}
             </button>
           ))}
         </div>
       )}
+      </aside>
+      <div className="takes-main">
+      <Teleprompter running={recording || practiceIds.size > 0} />
 
       {active && (
         <AnnotationsProvider recording={active}>
@@ -194,15 +255,14 @@ export function App() {
           {/* 🎀 This take */}
           <section>
             <h2 className="section-title">
-              <BowIcon /> {isLatest ? "Latest take" : `Take #${active.id}`}
+              <BowIcon /> {isLatest ? t("Latest take") : t("Take #{id}", { id: active.id })}
             </h2>
             <p className="take-hint">
-              🔍 tap any card with a colored bar to see how you compare to real
-              voices
+              {t("🔍 tap any card with a colored bar to see how you compare to real voices")}
             </p>
             <div className="stat-grid">
               <StatCard
-                title="Pitch (avg)"
+                title={t("Pitch (avg)")}
                 value={active.pitch.mean_hz}
                 unit="Hz"
                 zones={PITCH_ZONES}
@@ -214,7 +274,7 @@ export function App() {
                   <Note id="note.pitch">
                     {pz ? (
                       <>
-                        you're in the <b>{pz.name}</b> zone — 165 Hz+ reads
+                        you're in the <b>{zoneName(pz)}</b> zone — 165 Hz+ reads
                         feminine to most ears 💕
                       </>
                     ) : (
@@ -224,18 +284,18 @@ export function App() {
                 }
               />
               <StatCard
-                title="Pitch range"
+                title={t("Pitch range")}
                 value={active.pitch.range_hz}
                 unit="Hz"
                 sub={
                   <>
                     {fmt(active.pitch.min_hz)}–{fmt(active.pitch.max_hz)} Hz ·
-                    wider = more melodic & expressive
+                    {t("wider = more melodic & expressive")}
                   </>
                 }
               />
               <StatCard
-                title="Loudness"
+                title={t("Loudness")}
                 value={active.intensity.mean_db}
                 unit="dB"
                 zones={LOUD_ZONES}
@@ -245,12 +305,12 @@ export function App() {
                 onExpand={openModal}
                 sub={
                   <Note id="note.loudness">
-                    louder = more present & confident 📣
+                    {t("louder = more present & confident 📣")}
                   </Note>
                 }
               />
               <StatCard
-                title="Pitch variability"
+                title={t("Pitch variability")}
                 value={active.pitch.sd_hz}
                 unit="Hz"
                 zones={SD_ZONES}
@@ -258,10 +318,10 @@ export function App() {
                 hi={60}
                 metricKey="sd"
                 onExpand={openModal}
-                sub="how much your melody moves · ~20–40 Hz is lively, natural speech"
+                sub={t("how much your melody moves · ~20–40 Hz is lively, natural speech")}
               />
               <StatCard
-                title="Clarity (HNR)"
+                title={t("Clarity (HNR)")}
                 value={active.voice_quality.hnr_db}
                 unit="dB"
                 zones={HNR_ZONES}
@@ -269,10 +329,10 @@ export function App() {
                 hi={30}
                 metricKey="hnr"
                 onExpand={openModal}
-                sub="higher = clearer, lower = breathier · runs lower on full passages than a held vowel"
+                sub={t("higher = clearer, lower = breathier · runs lower on full passages than a held vowel")}
               />
               <StatCard
-                title="Steadiness (jitter)"
+                title={t("Steadiness (jitter)")}
                 value={active.voice_quality.jitter_pct}
                 unit="%"
                 zones={JITTER_ZONES}
@@ -282,14 +342,12 @@ export function App() {
                 onExpand={openModal}
                 sub={
                   <>
-                    lower = steadier · shimmer{" "}
-                    {fmt(active.voice_quality.shimmer_pct)}% (under ~3.8% is
-                    steady)
+                    {t("lower = steadier · shimmer {shimmer}% (under ~3.8% is steady)", { shimmer: fmt(active.voice_quality.shimmer_pct) })}
                   </>
                 }
               />
               <StatCard
-                title="Weight"
+                title={t("Weight")}
                 value={active.weight?.h1a3c_db ?? null}
                 unit="dB"
                 zones={WEIGHT_ZONES}
@@ -308,6 +366,9 @@ export function App() {
                 }
               />
             </div>
+            <div style={{ marginTop: 16 }}>
+              <StarDiagram rec={active} refs={references} />
+            </div>
           </section>
 
           <Region id="region.afterLatest" />
@@ -315,9 +376,9 @@ export function App() {
           {/* ✨ Resonance */}
           <section>
             <h2 className="section-title">
-              <SparkleIcon /> Resonance{" "}
+              <SparkleIcon /> {t("Resonance")}{" "}
               <span style={{ fontSize: 12, fontWeight: 400, color: "var(--ink-soft)" }}>
-                · the "size" your voice sounds, separate from pitch
+                {t('· the "size" your voice sounds, separate from pitch')}
               </span>
             </h2>
             <ResonanceCard r={active} onExpand={openModal} />
@@ -328,9 +389,9 @@ export function App() {
           {/* 🎚️ Register & phrasing */}
           <section>
             <h2 className="section-title">
-              <ContourIcon /> Register &amp; phrasing{" "}
+              <ContourIcon /> {t("Register & phrasing")}{" "}
               <span style={{ fontSize: 12, fontWeight: 400, color: "var(--ink-soft)" }}>
-                · where your voice holds vs. falls out of register
+                {t("· where your voice holds vs. falls out of register")}
               </span>
             </h2>
             <RegisterSection />
@@ -341,9 +402,9 @@ export function App() {
           {/* 🔍 Insights for this take */}
           <section>
             <h2 className="section-title">
-              <InsightIcon /> Insights for this take{" "}
+              <InsightIcon /> {t("Insights for this take")}{" "}
               <span style={{ fontSize: 12, fontWeight: 400, color: "var(--ink-soft)" }}>
-                · custom analysis of what to work on next
+                {t("· custom analysis of what to work on next")}
               </span>
             </h2>
             <GeneratedInsight recording={active} />
@@ -353,51 +414,63 @@ export function App() {
         </AnnotationsProvider>
       )}
 
+      {/* 🎯 Reference targets */}
+      <section>
+        <h2 className="section-title">{t("Reference targets")}</h2>
+        <ReferenceImport latest={latest} references={references} onRecordingChange={reportPracticing} onSaved={onSaved} />
+      </section>
+
+      {/* Singing */}
+      <section>
+        <h2 className="section-title">{t("Singing practice")}</h2>
+        <Singing onRecordingChange={reportPracticing} onSaved={onSaved} />
+      </section>
+
       {/* 📈 Trends over time (across all recordings) */}
       <section>
         <h2 className="section-title">
-          <TrendsIcon /> Trends over time
+          <TrendsIcon /> {t("Trends over time")}
         </h2>
         <div className="chart-grid">
           {R.length < 2 && (
             <p className="cap" style={{ gridColumn: "1/-1", margin: "0 0 4px" }}>
-              add another recording to watch your trends take shape ✨
+              {t("add another recording to watch your trends take shape ✨")}
             </p>
           )}
           <ChartCard
-            h="Pitch (avg)"
-            cap="pink band = feminine zone (165 Hz+)"
+            h={t("Pitch (avg)")}
+            cap={t("pink band = feminine zone (165 Hz+)")}
             color={colors.chart1}
             data={mk((r) => r.pitch.mean_hz)}
             band={[165, 260]}
             bandColor={zoneColor(FEM, colors)}
           />
           <ChartCard
-            h="In-register melody"
-            cap="true expressiveness, crashes removed (st)"
+            h={t("In-register melody")}
+            cap={t("true expressiveness, crashes removed (st)")}
             color={colors.chart2}
             data={mk((r) => r.register?.in_register_semitones_sd ?? null)}
             bands={MELODY_ZONES}
           />
           <ChartCard
-            h="Phrase endings landed"
-            cap="% of phrases that stayed in register"
+            h={t("Phrase endings landed")}
+            cap={t("% of phrases that stayed in register")}
             color={colors.chart3}
             data={mk((r) => r.register?.phrases_landed_pct ?? null)}
             band={[80, 100]}
             bandColor={colors.chart3Band}
           />
           <ChartCard
-            h="Resonance (F2)"
-            cap="brightness / vocal-tract size cue"
+            h={t("Resonance (F2)")}
+            cap={t("brightness / vocal-tract size cue")}
             color={colors.chart4}
             data={mk((r) => r.formants.f2_hz)}
             band={[1850, 2400]}
             bandColor={colors.chart4Band}
           />
           <ChartCard
-            h="Weight"
-            cap="spectral tilt · lower = lighter / more feminine"
+            h={t("Weight")}
+            cap={t("spectral tilt · lower = lighter / more feminine")}
             color={colors.chart5}
             data={mk((r) => r.weight?.h1a3c_db ?? null)}
             bands={WEIGHT_ZONES}
@@ -408,14 +481,14 @@ export function App() {
       {/* 📖 All recordings */}
       <section>
         <h2 className="section-title">
-          <CardsIcon /> All recordings
+          <CardsIcon /> {t("All recordings")}
         </h2>
         <div className="rec-grid">
           {R.length === 0 ? (
             <div className="empty">
-              no recordings yet 💗
+              {t("no recordings yet 💗")}
               <br />
-              run the analyzer to add your first one!
+              {t("run the analyzer to add your first one!")}
             </div>
           ) : (
             [...R].reverse().map((r) => (
@@ -423,7 +496,7 @@ export function App() {
                 key={r.id}
                 onClick={() => setSelectedId(r.id)}
                 style={{ cursor: "pointer" }}
-                title="click to view this take above"
+                title={t("click to view this take above")}
               >
                 <RecordingCard r={r} onDelete={() => handleDeleteRecording(r.id)} />
               </div>
@@ -435,14 +508,18 @@ export function App() {
       {/* 💡 Cheat sheet */}
       <section>
         <h2 className="section-title">
-          <BulbIcon /> What do these mean?
+          <BulbIcon /> {t("What do these mean?")}
         </h2>
         <CheatSheet />
       </section>
+      </div>
+      </div>
+      </>
+      )}
+      </div>
 
       <footer>
-        made with 🩷 &middot; numbers are a compass, not a judge &middot; your ears
-        matter most
+        {t("made with 🩷")} &middot; {t("numbers are a compass, not a judge")} &middot; {t("your ears matter most")}
       </footer>
 
       {modal && (
@@ -477,6 +554,24 @@ interface ChartCardProps {
   band?: [number, number];
   bandColor?: string;
   bands?: Zone[];
+}
+
+function TodayTab({ onOpenLesson, onListen }: { onOpenLesson: (id: number) => void; onListen: () => void }) {
+  const lesson = nextLesson(loadDone());
+  return (
+    <div className="today">
+      <div className="today-card">
+        <p className="today-kicker">{t("Next lesson")}</p>
+        <h2>{lesson.title}</h2>
+        <p>{lesson.summary.split(/(?<=\.)\s/)[0]}</p>
+        <div className="today-actions">
+          <button className="today-btn" onClick={() => onOpenLesson(lesson.id)}>{t("Open lesson")}</button>
+          <button className="today-btn" onClick={onListen}>{t("Go to Live")}</button>
+        </div>
+        <p className="cap">{t("Live listens without saving anything; Takes records a take for analysis.")}</p>
+      </div>
+    </div>
+  );
 }
 
 function ChartCard({ h, cap, color, data, band, bandColor, bands }: ChartCardProps) {
