@@ -2,6 +2,7 @@
 // the click-to-expand reference modal needs: how to pull this metric's value
 // from one of Rachel's takes and from a web reference voice, plus the zone
 // colors / scale it shares with the on-card ZoneBar.
+import { t } from "./i18n";
 import type { Recording, ReferenceVoice } from "./types";
 import {
   type Zone,
@@ -46,7 +47,7 @@ export interface MetricDef {
 export const METRICS: Record<MetricKey, MetricDef> = {
   pitch: {
     key: "pitch",
-    title: "Pitch (avg)",
+    title: t("Pitch (avg)"),
     unit: "Hz",
     zones: PITCH_ZONES,
     lo: 100,
@@ -54,11 +55,11 @@ export const METRICS: Record<MetricKey, MetricDef> = {
     take: (r) => r.pitch.mean_hz,
     ref: (v) => v.pitch.mean_hz,
     showRefs: true,
-    blurb: "where you sit vs. real men's & women's voices · 165 Hz+ reads feminine",
+    blurb: t("where you sit vs. real men's & women's voices · 165 Hz+ reads feminine"),
   },
   loudness: {
     key: "loudness",
-    title: "Loudness",
+    title: t("Loudness"),
     unit: "dB",
     zones: LOUD_ZONES,
     lo: 45,
@@ -66,11 +67,11 @@ export const METRICS: Record<MetricKey, MetricDef> = {
     take: (r) => r.intensity.mean_db,
     ref: (v) => v.intensity.mean_db,
     showRefs: false,
-    blurb: "louder = more present · this one isn't gendered, just your takes here",
+    blurb: t("louder = more present · this one isn't gendered, just your takes here"),
   },
   sd: {
     key: "sd",
-    title: "Pitch variability",
+    title: t("Pitch variability"),
     unit: "Hz",
     zones: SD_ZONES,
     lo: 0,
@@ -78,11 +79,11 @@ export const METRICS: Record<MetricKey, MetricDef> = {
     take: (r) => r.pitch.sd_hz,
     ref: (v) => v.pitch.sd_hz,
     showRefs: false,
-    blurb: "how much your melody moves · ~20–40 Hz is lively, natural speech",
+    blurb: t("how much your melody moves · ~20–40 Hz is lively, natural speech"),
   },
   hnr: {
     key: "hnr",
-    title: "Clarity (HNR)",
+    title: t("Clarity (HNR)"),
     unit: "dB",
     zones: HNR_ZONES,
     lo: 0,
@@ -90,11 +91,11 @@ export const METRICS: Record<MetricKey, MetricDef> = {
     take: (r) => r.voice_quality.hnr_db,
     ref: (v) => v.voice_quality.hnr_db,
     showRefs: false,
-    blurb: "higher = clearer, lower = breathier · a skill cue, not a gender cue",
+    blurb: t("higher = clearer, lower = breathier · a skill cue, not a gender cue"),
   },
   jitter: {
     key: "jitter",
-    title: "Steadiness (jitter)",
+    title: t("Steadiness (jitter)"),
     unit: "%",
     zones: JITTER_ZONES,
     lo: 0,
@@ -102,11 +103,11 @@ export const METRICS: Record<MetricKey, MetricDef> = {
     take: (r) => r.voice_quality.jitter_pct,
     ref: (v) => v.voice_quality.jitter_pct,
     showRefs: false,
-    blurb: "lower = steadier · a skill cue, not a gender cue",
+    blurb: t("lower = steadier · a skill cue, not a gender cue"),
   },
   weight: {
     key: "weight",
-    title: "Weight",
+    title: t("Weight"),
     unit: "dB",
     zones: WEIGHT_ZONES,
     lo: 0,
@@ -114,11 +115,11 @@ export const METRICS: Record<MetricKey, MetricDef> = {
     take: (r) => r.weight?.h1a3c_db ?? null,
     ref: (v) => v.weight.h1a3c_db,
     showRefs: true,
-    blurb: "source spectral tilt (corrected H1*–A3*) · lighter leans feminine — but weight doesn't gender-separate reliably, so watch your OWN change over time",
+    blurb: t("source spectral tilt (corrected H1*–A3*) · lighter leans feminine — but weight doesn't gender-separate reliably, so watch your OWN change over time"),
   },
   f2: {
     key: "f2",
-    title: "Resonance (F2)",
+    title: t("Resonance (F2)"),
     unit: "Hz",
     zones: F2_ZONES,
     lo: 1100,
@@ -126,11 +127,11 @@ export const METRICS: Record<MetricKey, MetricDef> = {
     take: (r) => r.formants.f2_hz,
     ref: (v) => v.formants?.f2_hz,
     showRefs: true,
-    blurb: "main brightness cue · median over vowel nuclei · higher = smaller, brighter tract (reads feminine)",
+    blurb: t("main brightness cue · median over vowel nuclei · higher = smaller, brighter tract (reads feminine)"),
   },
   f3: {
     key: "f3",
-    title: "Resonance (F3)",
+    title: t("Resonance (F3)"),
     unit: "Hz",
     zones: F3_ZONES,
     lo: 2100,
@@ -138,6 +139,6 @@ export const METRICS: Record<MetricKey, MetricDef> = {
     take: (r) => r.formants.f3_hz,
     ref: (v) => v.formants?.f3_hz,
     showRefs: true,
-    blurb: "supports brightness · higher = brighter / lighter resonance",
+    blurb: t("supports brightness · higher = brighter / lighter resonance"),
   },
 };
