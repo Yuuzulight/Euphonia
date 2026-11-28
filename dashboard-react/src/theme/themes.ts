@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 // The eight theme ids, split by family. "auto" mode swaps between the user's
 // chosen favorite in each family, which is why the split lives here rather
 // than being inferred from the css.
@@ -21,14 +22,14 @@ export const DARK_THEMES: ThemeId[] = [
 ];
 
 export const THEME_NAMES: Record<ThemeId, string> = {
-  blossom: "blossom",
-  paper: "paper",
-  "light-mint": "light mint",
-  "dusk-plum": "dusk plum",
-  "dark-mint": "dark mint",
-  midnight: "midnight",
-  cocoa: "cocoa",
-  "amber-night": "amber night",
+  blossom: t("blossom"),
+  paper: t("paper"),
+  "light-mint": t("light mint"),
+  "dusk-plum": t("dusk plum"),
+  "dark-mint": t("dark mint"),
+  midnight: t("midnight"),
+  cocoa: t("cocoa"),
+  "amber-night": t("amber night"),
 };
 
 export function isDarkTheme(id: ThemeId): boolean {

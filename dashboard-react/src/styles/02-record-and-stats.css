@@ -1,0 +1,260 @@
+/* ---- record panel (take label + start/stop) ---- */
+.record-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px auto 0;
+  max-width: 520px;
+}
+.record-panel input[type="text"] {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 11px 16px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: rgba(var(--overlay-rgb), 0.75);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.record-panel input[type="text"]::placeholder {
+  color: var(--ink-soft);
+}
+.record-panel input[type="text"]:focus {
+  border-color: var(--accent);
+  background: var(--card);
+}
+.record-panel button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 20px;
+  border: none;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--on-accent);
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 4px 14px rgba(var(--accent-glow-rgb), 0.35);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.record-panel button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(var(--accent-glow-rgb), 0.45);
+}
+.record-panel button:active {
+  transform: translateY(0) scale(0.97);
+}
+/* recording in progress — a warmer color + a soft pulse so it reads as "live" */
+.record-panel button.is-recording {
+  background: linear-gradient(135deg, var(--live), var(--live-2));
+  animation: record-pulse 1.6s ease-in-out infinite;
+}
+@keyframes record-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(var(--live-glow-rgb), 0.45); }
+  50% { box-shadow: 0 0 0 10px rgba(var(--live-glow-rgb), 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .record-panel button.is-recording {
+    animation: none;
+  }
+}
+.record-panel .saving {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  background: var(--card-2);
+  padding: 10px 18px;
+  border-radius: 999px;
+}
+.record-panel .rec-error {
+  font-size: 13px;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 1.5px solid var(--danger-border);
+  padding: 8px 16px;
+  border-radius: 999px;
+}
+.record-panel .retry {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1.5px solid var(--line-soft);
+  box-shadow: none;
+}
+.record-panel .retry:hover {
+  background: var(--card);
+  box-shadow: none;
+  transform: none;
+}
+
+section {
+  margin-top: 34px;
+}
+.section-title {
+  font-size: 20px;
+  margin: 0 0 14px;
+  color: var(--ink-heading);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---- stat cards (latest take) ---- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+.stat {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 18px 18px 16px;
+  box-shadow: var(--shadow);
+  border: 2px solid var(--line);
+}
+.stat .label {
+  font-size: 13px;
+  color: var(--ink-soft);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.stat .value {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--ink-accent);
+  margin: 2px 0 4px;
+}
+.stat .value small {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.stat .sub {
+  font-size: 12px;
+  color: var(--ink-soft);
+  min-height: 16px;
+}
+
+/* resonance (formant) card */
+.stat.resonance {
+  grid-column: 1 / -1;
+}
+.res-desc {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  margin: 2px 0 14px;
+}
+.res-desc b {
+  color: var(--ink-accent);
+}
+.fgauge {
+  margin: 14px 0;
+}
+.fgauge.is-clickable {
+  cursor: pointer;
+  border-radius: 14px;
+  padding: 8px 10px;
+  margin: 6px -10px;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+.fgauge.is-clickable:hover,
+.fgauge.is-clickable:focus-visible {
+  background: var(--card-2);
+  box-shadow: 0 4px 14px rgba(var(--shadow-rgb), 0.16);
+}
+.fgauge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  gap: 8px;
+}
+.fgauge-head .fname b {
+  color: var(--ink-strong);
+  font-size: 14px;
+}
+.fgauge-head .fname span {
+  color: var(--ink-soft);
+  font-size: 11.5px;
+}
+.fgauge-head .fval {
+  font-weight: 700;
+  color: var(--ink-accent);
+  white-space: nowrap;
+}
+.fgauge-head .fval .pill {
+  margin-left: 6px;
+}
+.fends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--ink-soft);
+  margin-top: 3px;
+}
+.res-summary {
+  margin-top: 10px;
+  font-size: 13px;
+  background: var(--card-2);
+  border-radius: 12px;
+  padding: 11px 13px;
+  color: var(--ink-strong);
+}
+.res-f1 {
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-top: 10px;
+  background: var(--bg-base);
+  border-radius: 11px;
+  padding: 9px 11px;
+}
+.res-f1 b {
+  color: var(--ink-strong);
+}
+
+/* zone bar */
+.zonebar {
+  position: relative;
+  height: 12px;
+  border-radius: 8px;
+  margin: 12px 0 6px;
+  overflow: hidden;
+}
+.zonebar .seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.zone-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--ink-soft);
+}
+.marker {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 20px;
+  background: var(--on-zone);
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--line);
+  transform: translateX(-2px);
+}
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+

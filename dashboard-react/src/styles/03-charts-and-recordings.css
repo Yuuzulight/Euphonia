@@ -1,0 +1,187 @@
+/* ---- charts ---- */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+.chart-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px 16px 10px;
+  box-shadow: var(--shadow);
+  border: 2px solid var(--line);
+}
+.chart-card h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+  color: var(--ink-heading);
+}
+.chart-card .cap {
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin: 0 0 8px;
+}
+
+/* LineChart's viewBox is a fixed 300 wide, so its 9px axis/tick text renders
+   at 9 * (rendered/300) actual px. .chart-grid's minmax(300px, 1fr) column
+   doesn't shrink below 300px even when the grid's own container is narrower
+   (it eats into .wrap's side padding instead of overflowing the viewport),
+   so the card itself always stays 300px wide down to 320px viewports. Below
+   that, its 16px left/right padding was the only thing still squeezing the
+   chart's actual rendered width down to 264px -- 7.92px text, under the 8px
+   floor. Trimming the padding here (not the viewBox) gives the chart back
+   the same fixed 300px card at ~276px content width (8.28px text) without
+   touching anything at 375px and up, where the card was already fine.
+   Deliberately NOT the ContourChart's "shrink the viewBox to match rendered
+   width" technique -- doing that here would also engage above 320px (at
+   1280 wide the chart renders 287px, dropping viewBox 300 -> 287 and
+   growing text 8.6 -> 9px), changing desktop geometry that today has zero
+   audit failures and needs to stay that way. */
+@media (max-width: 360px) {
+  .chart-card {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+/* ---- recording cards ---- */
+.rec-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+.rec {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  border: 2px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.rec .top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.rec .num {
+  background: rgba(var(--overlay-rgb), 0.85);
+  color: var(--ink-accent);
+  border: 2px solid var(--accent);
+  font-weight: 700;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  box-shadow: 0 3px 8px rgba(var(--accent-glow-rgb), 0.22);
+}
+.rec .label-txt {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink-warm);
+}
+.rec .date {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.rec .metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  background: var(--bg-base);
+  border-radius: 12px;
+  padding: 6px 11px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 78px;
+}
+.chip b {
+  font-size: 15px;
+  color: var(--ink-strong);
+}
+.chip span {
+  color: var(--ink-soft);
+  font-size: 10px;
+}
+.rec .note {
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+/* ---- delete a take / delete everything (shared confirm styling) ---- */
+.rec-delete {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  padding: 5px 7px;
+  border-radius: 50%;
+  opacity: 0.55;
+  transition: opacity 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+.rec-delete:hover {
+  opacity: 1;
+  background: var(--danger-bg);
+  transform: scale(1.08);
+}
+.rec-confirm,
+.danger-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 1.5px solid var(--danger-border);
+  border-radius: 12px;
+  padding: 9px 13px;
+}
+.rec-confirm-yes {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  color: var(--on-accent);
+  background: var(--danger-strong);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.rec-confirm-yes:hover:not(:disabled) {
+  background: var(--danger);
+}
+.rec-confirm-no {
+  border: 1.5px solid var(--line-soft);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  color: var(--ink-soft);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.rec-confirm-no:hover:not(:disabled) {
+  background: var(--card);
+}
+.rec-confirm-yes:disabled,
+.rec-confirm-no:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+

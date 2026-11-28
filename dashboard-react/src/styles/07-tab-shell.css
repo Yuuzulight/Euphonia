@@ -1,0 +1,166 @@
+/* ---- tab shell: one centred column for header and all tab content ---- */
+.wrap {
+  max-width: 860px;
+  padding-bottom: 120px; /* keeps the fixed engine badge off the content */
+}
+.tab-panel > section:first-child {
+  margin-top: 0;
+}
+.app-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 4px 2px;
+  margin-bottom: 18px;
+}
+.app-tabs button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  font-family: inherit;
+  cursor: pointer;
+  border: 2px solid var(--line);
+  background: var(--card);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 15px;
+  box-shadow: var(--shadow);
+  transition: color 0.15s, background 0.15s;
+}
+.app-tabs button:hover {
+  color: var(--ink-accent);
+}
+.app-tabs button.active {
+  background: linear-gradient(135deg, var(--bg-glow-1), var(--bg-glow-2));
+  color: var(--ink-accent);
+  font-weight: 700;
+}
+.app-tabs button:focus-visible,
+.today-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.today {
+  display: grid;
+  gap: 16px;
+}
+.today-card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+}
+.today-card h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: var(--ink-heading);
+}
+.today-card p {
+  margin: 0 0 12px;
+}
+.today-kicker {
+  font-size: 12px;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.today-btn {
+  font-family: inherit;
+  cursor: pointer;
+  min-height: 44px;
+  border: 2px solid var(--line);
+  background: linear-gradient(135deg, var(--bg-glow-1), var(--bg-glow-2));
+  color: var(--ink-accent);
+  font-weight: 700;
+  font-size: 15px;
+  border-radius: 999px;
+  padding: 8px 22px;
+  box-shadow: var(--shadow);
+}
+.tab-panel .record-panel,
+.tab-panel .teleprompter {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+}
+.tab-panel .record-panel {
+  justify-content: flex-start;
+}
+.app-tabs button[aria-disabled="true"] {
+  background: var(--control-disabled);
+  color: var(--ink-faint);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.tabs-lock-note {
+  margin: -10px 0 14px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.picker .live-primary {
+  font-size: 20px;
+  padding: 14px 28px;
+}
+.live-readout {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 8px 0;
+}
+.live-options {
+  margin: 12px 0;
+}
+.live-options summary {
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+
+.lesson-card {
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin: 8px 0;
+}
+.lesson-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lesson-toggle {
+  flex: 1;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lesson-card.is-done { border-color: var(--ink-accent); }
+.lesson-card.is-done .lesson-toggle { color: var(--ink-soft); }
+.lessons-summary { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; font-weight: 600; flex-wrap: wrap; }
+.lessons-summary progress { flex: 1 1 120px; height: 10px; accent-color: var(--ink-accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.chip {
+  font: inherit; font-size: 14px; cursor: pointer; min-height: 40px; padding: 6px 14px;
+  border: 2px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink);
+}
+.chip[aria-pressed="true"] { border-color: var(--ink-accent); color: var(--ink-accent); font-weight: 700; }
+.badge, .tag { font-size: 12px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line-soft); white-space: nowrap; }
+.badge { color: var(--ink); font-weight: 600; }
+.badge--hard { border-color: var(--ink-accent); color: var(--ink-accent); }
+.tag { color: var(--ink-soft); }
+@media (max-width: 520px) { .lesson-head { flex-wrap: wrap; } .lesson-toggle { flex-basis: 70%; } }
+.lesson-timer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.lesson-clock {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
