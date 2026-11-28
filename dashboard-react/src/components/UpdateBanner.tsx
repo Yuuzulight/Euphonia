@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { UpdateStatus } from "../vg-bridge";
+import { t } from "../i18n";
 
 // A quiet toast for auto-update progress. Failed checks never reach here
 // (updater.ts only logs them) — the app works fine on the version it
@@ -17,14 +18,14 @@ export function UpdateBanner() {
   return (
     <div className="update-banner">
       {status.state === "available" && (
-        <span>✨ Euphonia {status.version} is downloading in the background…</span>
+        <span>{t("✨ Euphonia {version} is downloading in the background…", { version: status.version })}</span>
       )}
       {status.state === "downloading" && (
-        <span>✨ downloading update… {status.percent}%</span>
+        <span>{t("✨ downloading update… {percent}%", { percent: status.percent })}</span>
       )}
       {status.state === "downloaded" && (
         <>
-          <span>✨ Euphonia {status.version} is ready.</span>
+          <span>{t("✨ Euphonia {version} is ready.", { version: status.version })}</span>
           <button
             onClick={() => {
               setInstalling(true);
@@ -32,7 +33,7 @@ export function UpdateBanner() {
             }}
             disabled={installing}
           >
-            {installing ? "restarting…" : "restart to update"}
+            {installing ? t("restarting…") : t("restart to update")}
           </button>
         </>
       )}

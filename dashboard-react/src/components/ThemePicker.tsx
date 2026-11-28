@@ -6,11 +6,12 @@ import {
   THEME_NAMES,
 } from "../theme/themes";
 import type { ThemeMode } from "../theme/themeStore";
+import { t } from "../i18n";
 
 const MODES: { id: ThemeMode; label: string }[] = [
-  { id: "light", label: "light" },
-  { id: "dark", label: "dark" },
-  { id: "auto", label: "auto" },
+  { id: "light", label: t("light") },
+  { id: "dark", label: t("dark") },
+  { id: "auto", label: t("auto") },
 ];
 
 // Picking a swatch only sets that family's favorite — it doesn't force the
@@ -59,7 +60,7 @@ export function ThemePicker() {
   return (
     <div className="theme-picker">
       <fieldset className="theme-group">
-        <legend>appearance</legend>
+        <legend>{t("appearance")}</legend>
         {MODES.map((m) => (
           <label key={m.id} className={`theme-mode${pref.mode === m.id ? " is-on" : ""}`}>
             <input
@@ -73,14 +74,14 @@ export function ThemePicker() {
         ))}
       </fieldset>
       <Swatches
-        legend="light themes"
+        legend={t("light themes")}
         name="theme-light"
         ids={LIGHT_THEMES}
         selected={pref.light}
         onPick={(id) => setPref({ ...pref, light: id })}
       />
       <Swatches
-        legend="dark themes"
+        legend={t("dark themes")}
         name="theme-dark"
         ids={DARK_THEMES}
         selected={pref.dark}

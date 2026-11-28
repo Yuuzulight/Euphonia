@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Recording } from "../types";
 import { fmt } from "../zones";
 import { WaveformPlayer } from "./WaveformPlayer";
+import { t } from "../i18n";
 
 export function RecordingCard({
   r,
@@ -26,7 +27,7 @@ export function RecordingCard({
           {onDelete && !confirming && (
             <button
               className="rec-delete"
-              title="delete this take"
+              title={t("delete this take")}
               onClick={(e) => {
                 e.stopPropagation();
                 setConfirming(true);
@@ -40,8 +41,8 @@ export function RecordingCard({
       {confirming && (
         <div className="rec-confirm">
           <span>
-            delete take #{r.id}? this can't be undone
-            {r.audio ? " — you can download the audio below first if you want to keep it." : "."}
+            {t("delete take #{id}? this can't be undone", { id: r.id })}
+            {r.audio ? t(" — you can download the audio below first if you want to keep it.") : "."}
           </span>
           <button
             className="rec-confirm-yes"
@@ -50,7 +51,7 @@ export function RecordingCard({
               onDelete?.();
             }}
           >
-            yes, delete
+            {t("yes, delete")}
           </button>
           <button
             className="rec-confirm-no"
@@ -59,36 +60,36 @@ export function RecordingCard({
               setConfirming(false);
             }}
           >
-            cancel
+            {t("cancel")}
           </button>
         </div>
       )}
       <div className="metrics">
         <div className="chip">
           <b>{fmt(r.pitch.mean_hz)}</b>
-          <span>pitch Hz</span>
+          <span>{t("pitch Hz")}</span>
         </div>
         <div className="chip">
           <b>
             {fmt(r.pitch.min_hz)}–{fmt(r.pitch.max_hz)}
           </b>
-          <span>range Hz</span>
+          <span>{t("range Hz")}</span>
         </div>
         <div className="chip">
           <b>{fmt(r.formants.f2_hz)}</b>
-          <span>F2 Hz</span>
+          <span>{t("F2 Hz")}</span>
         </div>
         <div className="chip">
           <b>{fmt(r.intensity.mean_db)}</b>
-          <span>loud dB</span>
+          <span>{t("loud dB")}</span>
         </div>
         <div className="chip">
           <b>{fmt(r.pitch.sd_hz)}</b>
-          <span>variab Hz</span>
+          <span>{t("variab Hz")}</span>
         </div>
         <div className="chip">
           <b>{fmt(r.voice_quality.hnr_db)}</b>
-          <span>HNR dB</span>
+          <span>{t("HNR dB")}</span>
         </div>
       </div>
       {r.note && <div className="note">📝 {r.note}</div>}

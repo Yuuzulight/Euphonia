@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { FiMaximize2 } from "react-icons/fi";
-import { type Zone, zoneOf, zoneColor, fmt } from "../zones";
+import { type Zone, zoneOf, zoneColor, zoneName, fmt } from "../zones";
 import { ZoneBar } from "./ZoneBar";
 import type { MetricKey } from "../metrics";
 import { useThemeColors } from "../theme/ThemeProvider";
+import { t } from "../i18n";
 
 interface Props {
   title: string;
@@ -57,9 +58,9 @@ export function StatCard({
           : undefined
       }
       aria-label={
-        clickable ? `Open ${title} reference scale` : undefined
+        clickable ? t("Open {title} reference scale", { title }) : undefined
       }
-      title={clickable ? "tap to see how you compare to real voices 🔍" : undefined}
+      title={clickable ? t("tap to see how you compare to real voices 🔍") : undefined}
     >
       {clickable && (
         <span className="stat-expand" aria-hidden="true">
@@ -70,7 +71,7 @@ export function StatCard({
         <span>{title}</span>
         {z && (
           <span className="pill" style={{ background: zoneColor(z.color, colors), color: colors.onZone }}>
-            {z.name}
+            {zoneName(z)}
           </span>
         )}
       </div>
@@ -82,7 +83,7 @@ export function StatCard({
         <ZoneBar zones={zones} value={value} lo={lo} hi={hi} />
       )}
       <div className="sub">{sub}</div>
-      {clickable && <span className="stat-tap">tap to compare</span>}
+      {clickable && <span className="stat-tap">{t("tap to compare")}</span>}
     </div>
   );
 }

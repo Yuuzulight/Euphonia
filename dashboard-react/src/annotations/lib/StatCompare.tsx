@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { FEM, GROW, zoneColor } from "../../zones";
 import { useThemeColors } from "../../theme/ThemeProvider";
+import { t } from "../../i18n";
 
 // A tiny "this take vs. another take" comparison strip. One row per metric, with
 // the two values side by side and a soft arrow showing which way it moved. Use
@@ -24,8 +25,8 @@ export interface CompareRow {
 
 export function StatCompare({
   rows,
-  aTitle = "this take",
-  bTitle = "other take",
+  aTitle = t("this take"),
+  bTitle = t("other take"),
 }: {
   rows: CompareRow[];
   aTitle?: ReactNode;

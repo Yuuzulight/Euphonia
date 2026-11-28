@@ -1,8 +1,9 @@
 import { FiMaximize2 } from "react-icons/fi";
-import { type Zone, zoneOf, zoneColor, fmt } from "../zones";
+import { type Zone, zoneOf, zoneColor, zoneName, fmt } from "../zones";
 import { ZoneBar } from "./ZoneBar";
 import type { MetricKey } from "../metrics";
 import { useThemeColors } from "../theme/ThemeProvider";
+import { t } from "../i18n";
 
 interface Props {
   name: string;
@@ -49,8 +50,8 @@ export function FormantGauge({
             }
           : undefined
       }
-      aria-label={clickable ? `Open ${name} resonance reference scale` : undefined}
-      title={clickable ? "tap to see how you compare to real voices 🔍" : undefined}
+      aria-label={clickable ? t("Open {name} resonance reference scale", { name }) : undefined}
+      title={clickable ? t("tap to see how you compare to real voices 🔍") : undefined}
     >
       <div className="fgauge-head">
         <span className="fname">
@@ -60,7 +61,7 @@ export function FormantGauge({
           {fmt(value)} Hz{" "}
           {z && (
             <span className="pill" style={{ background: zoneColor(z.color, colors), color: colors.onZone }}>
-              {z.name}
+              {zoneName(z)}
             </span>
           )}
           {clickable && (
@@ -72,8 +73,8 @@ export function FormantGauge({
       </div>
       <ZoneBar zones={zones} value={value} lo={lo} hi={hi} />
       <div className="fends">
-        <span>← deeper / larger tract</span>
-        <span>brighter / smaller tract →</span>
+        <span>{t("← deeper / larger tract")}</span>
+        <span>{t("brighter / smaller tract →")}</span>
       </div>
     </div>
   );

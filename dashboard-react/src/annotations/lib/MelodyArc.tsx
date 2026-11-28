@@ -1,5 +1,6 @@
 import { FEM, GROW, MASC, zoneColor } from "../../zones";
 import { useThemeColors } from "../../theme/ThemeProvider";
+import { t } from "../../i18n";
 
 // MelodyArc — a tiny sparkline of how melody has moved across takes. Once there
 // are several recordings, the single most important story ("is the TUNE getting
@@ -30,7 +31,7 @@ export interface MelodyPoint {
 export function MelodyArc({
   points,
   target,
-  targetLabel = "lively",
+  targetLabel = t("lively"),
 }: {
   points: MelodyPoint[];
   /** optional dashed goal line, in semitones */
@@ -63,7 +64,7 @@ export function MelodyArc({
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ marginTop: 12 }} role="img"
-      aria-label="Melody (in-register semitone variation) across takes">
+      aria-label={t("Melody (in-register semitone variation) across takes")}>
       {/* y gridlines — the axis-tick/unit color here (--ink-faint) is a
           separate, slightly different muted shade than --ink-soft below;
           the two were never the same literal in the original design. */}
@@ -96,7 +97,7 @@ export function MelodyArc({
           <g key={`gap${i}`}>
             <line x1={x(i)} x2={x(i)} y1={yr} y2={yt} stroke={zoneColor(MASC, colors)} strokeWidth={9} opacity={0.4} strokeLinecap="round" />
             <text x={x(i) - 12} y={(yr + yt) / 2 + 3} fontSize="10" fill={colors.zoneMascInk} textAnchor="end">
-              mirage
+              {t("mirage")}
             </text>
           </g>
         );
@@ -106,7 +107,7 @@ export function MelodyArc({
       <path d={toPath(rawPts)} fill="none" stroke={zoneColor(GROW, colors)} strokeWidth={2} strokeDasharray="4 4" opacity={0.85} />
       {rawPts.map((p, i) => p && (
         <circle key={`r${i}`} cx={p[0]} cy={p[1]} r={3} fill={zoneColor(GROW, colors)} stroke={colors.card} strokeWidth={1}>
-          <title>take {points[i].label}: raw swing {points[i].rawSt} st (inflated by crashes)</title>
+          <title>{t("take {label}: raw swing {raw} st (inflated by crashes)", { label: points[i].label, raw: points[i].rawSt ?? "" })}</title>
         </circle>
       ))}
 
@@ -115,7 +116,7 @@ export function MelodyArc({
       {truePts.map((p, i) => p && (
         <circle key={`t${i}`} cx={p[0]} cy={p[1]} r={points[i].current ? 7 : 5}
           fill={zoneColor(FEM, colors)} stroke={points[i].current ? colors.accentEmphasis : colors.card} strokeWidth={points[i].current ? 2.5 : 1.5}>
-          <title>take {points[i].label}: true melody {points[i].trueSt} st{points[i].current ? " (this take)" : ""}</title>
+          <title>{t("take {label}: true melody {value} st", { label: points[i].label, value: points[i].trueSt ?? "" })}{points[i].current ? t(" (this take)") : ""}</title>
         </circle>
       ))}
 
@@ -127,7 +128,7 @@ export function MelodyArc({
         </text>
       ))}
       <text x={pad.l} y={H - 2} fontSize="10" fill={colors.inkSoft}>
-        pink = true in-register melody · grey dashed = raw swing (inflated by crashes)
+        {t("pink = true in-register melody · grey dashed = raw swing (inflated by crashes)")}
       </text>
     </svg>
   );
