@@ -10,6 +10,7 @@
 // Look in dashboard-react/src/index.css's [data-theme="…"] blocks for the
 // current hex values, not here.
 import type { ThemeColors } from "./theme/ThemeProvider";
+import { t } from "./i18n";
 
 export type ZoneColorKey =
   | "masc"
@@ -148,6 +149,34 @@ export const MELODY_ZONES: Zone[] = [
   { from: 2, to: 3.5, color: BUTTER, name: "natural" },
   { from: 3.5, to: 7, color: FEM, name: "lively" },
 ];
+
+// Zone.name stays the English key (compared in logic and sent to insights); this is the on-screen text.
+const ZONE_NAMES: Record<string, string> = {
+  "masc": t("masc"),
+  "neutral": t("neutral"),
+  "fem": t("fem"),
+  "deeper": t("deeper"),
+  "bright": t("bright"),
+  "soft": t("soft"),
+  "comfy": t("comfy"),
+  "strong": t("strong"),
+  "flat": t("flat"),
+  "natural": t("natural"),
+  "expressive": t("expressive"),
+  "breathy": t("breathy"),
+  "clear-ish": t("clear-ish"),
+  "clear": t("clear"),
+  "steady": t("steady"),
+  "okay": t("okay"),
+  "rough": t("rough"),
+  "light": t("light"),
+  "overlap": t("overlap"),
+  "heavy": t("heavy"),
+  "lively": t("lively"),
+};
+export function zoneName(z: Zone): string {
+  return ZONE_NAMES[z.name] ?? z.name;
+}
 
 export function zoneOf(zones: Zone[], v: number | null | undefined): Zone | null {
   if (v === null || v === undefined) return null;
