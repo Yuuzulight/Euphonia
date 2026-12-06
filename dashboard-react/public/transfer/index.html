@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Euphonia recording transfer</title>
+  <link rel="stylesheet" href="./transfer.css">
+  <script type="module" src="./transfer.js"></script>
+</head>
+<body>
+  <main>
+    <a href="../">Back to Euphonia</a>
+    <h1>Transfer Euphonia recordings</h1>
+    <p>The backup includes recordings, audio, analysis, saved insights, and your theme. It stays on your device. Re-enter your Gemini API key in Settings on the new site.</p>
+    <h2>Export from this browser</h2>
+    <button type="button" id="export">Download full backup</button>
+    <p><a href="https://mashironlabs.com/euphonia/transfer/">Open the Mashiron Labs import page</a></p>
+    <h2>Import into this browser</h2>
+    <label for="backup">Choose an Euphonia backup</label>
+    <input id="backup" type="file" accept=".json,application/json">
+    <button type="button" id="import">Import backup</button>
+    <p>Importing adds recordings to your existing history. Selecting a backup’s theme replaces your current theme.</p>
+    <label><input id="theme" type="checkbox"> Apply the backup’s theme</label>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>
