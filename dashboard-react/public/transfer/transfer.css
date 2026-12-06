@@ -1,0 +1,8 @@
+html { color-scheme: light dark; }
+body { font: 1rem/1.6 system-ui, sans-serif; }
+main { max-width: 38rem; margin: 3rem auto; padding: 0 1rem; }
+h2 { margin-top: 2rem; }
+button, input { font: inherit; }
+button { min-height: 44px; padding: 0 .75rem; }
+input[type="file"] { display: block; margin: .5rem 0; max-width: 100%; }
+#status { font-weight: 600; }

@@ -152,6 +152,12 @@ export function App() {
             </button>
           </div>
         </div>
+        {isBrowserMode && (
+          <p>
+            Euphonia is moving to <a href="https://mashironlabs.com/euphonia/">Mashiron Labs</a>.{" "}
+            <a href={import.meta.env.BASE_URL + "transfer/"}>Back up your recordings to move with it.</a>
+          </p>
+        )}
         {active && (
           <div className="latest-banner">
             💗 <b>#{active.id}</b> &middot; {active.label} &middot;{" "}

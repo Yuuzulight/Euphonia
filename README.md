@@ -74,9 +74,11 @@ To remove a single take, use the small 🗑️ button on its card in **All recor
 
 ## Browser version (works on macOS, Linux, and mobile too)
 
-**[yuuzulight.github.io/Euphonia](https://yuuzulight.github.io/Euphonia/)** — no install, no account. Works on any platform with a modern browser, phone included.
+**[mashironlabs.com/euphonia](https://mashironlabs.com/euphonia/)** — no install, no account. Works on any platform with a modern browser, phone included.
 
-This runs the same Praat voice-analysis engine as the desktop app, compiled to WebAssembly. Everything happens locally in your browser tab: nothing is uploaded anywhere, and once the page has loaded once it works offline. Recordings live in your browser's local storage (IndexedDB) instead of a file on disk, so they stay on that device and in that browser. Export a backup (⚙️ Settings → 💾 export all recordings) if you want to move them elsewhere or keep a copy.
+This runs the same Praat voice-analysis engine as the desktop app, compiled to WebAssembly. Audio and analysis stay in your browser. Recordings live in IndexedDB for the current browser profile and site. You can export or import a full backup from Settings.
+
+If you used Euphonia on GitHub Pages, open the [legacy transfer page](https://yuuzulight.github.io/Euphonia/transfer/) in the same browser profile, download a full backup, and import it on the [Mashiron Labs transfer page](https://mashironlabs.com/euphonia/transfer/). The backup includes recordings, audio, analysis, saved insights, and an optional theme. Re-enter any Gemini API key on the new site.
 
 Everything from the desktop app works the same way here: instant written insights, the optional Gemini upgrade, delete/export, register & phrasing analysis — including the same eight light/dark themes, switchable from the header button or **⚙️ Settings** and remembered on this device. The one thing missing is auto-update — just refresh the page for the latest version.
 

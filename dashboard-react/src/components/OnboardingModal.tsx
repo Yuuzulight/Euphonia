@@ -28,6 +28,7 @@ export function OnboardingModal({
   const [exportError, setExportError] = useState<string | null>(null);
 
   if (!open) return null;
+  const isBrowser = !window.euphonia?.setTheme;
 
   async function save() {
     if (!key.trim()) return;
@@ -121,9 +122,15 @@ export function OnboardingModal({
 
         <div className="backup-zone">
           <p className="danger-zone-label">back up</p>
-          <button className="backup-btn" onClick={exportBackup} disabled={exporting}>
-            {exporting ? "saving…" : "💾 export all recordings"}
-          </button>
+          {isBrowser ? (
+            <a className="backup-btn" href={import.meta.env.BASE_URL + "transfer/"}>
+              export or import recordings
+            </a>
+          ) : (
+            <button className="backup-btn" onClick={exportBackup} disabled={exporting}>
+              {exporting ? "saving…" : "💾 export all recordings"}
+            </button>
+          )}
           {exportPath && <p className="backup-success">saved to {exportPath}</p>}
           {exportError && <p className="modal-error">{exportError}</p>}
         </div>
