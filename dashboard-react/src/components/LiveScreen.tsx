@@ -295,7 +295,14 @@ export function LiveScreen(props: { goal?: MapGoal; xOnly?: boolean; hideIntro?:
       {(listening || sim) && (
         <div className="live-card">
           <h3 className="live-card-title">{t("Microphone")}</h3>
-          <div className="mic-bar" role="img" aria-label={t("Mic level")}>
+          <div
+            className="mic-bar"
+            role="meter"
+            aria-label={t("Mic level")}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(levelFraction(live.levelDb) * 100)}
+          >
             {calibration.refLevelDb !== null && (
               <span className="mic-window" style={{ left: `${levelFraction(calibration.refLevelDb - GOOD_WINDOW_DB) * 100}%`, width: `${(levelFraction(calibration.refLevelDb + GOOD_WINDOW_DB) - levelFraction(calibration.refLevelDb - GOOD_WINDOW_DB)) * 100}%` }} />
             )}

@@ -56,8 +56,8 @@ export function ContourChart({ detail, femThreshold = 165, overlay, plain = fals
   const dur = detail.duration_s || ts[ts.length - 1] || 1;
 
   const voiced = hz.filter((v): v is number => v != null).concat((overlay ?? []).filter((v): v is number => v != null));
-  const maxHz = plain ? Math.max(...voiced) * 1.05 : Math.max(220, ...voiced, femThreshold) * 1.05;
-  const minHz = plain ? Math.min(...voiced) * 0.95 : Math.min(80, floor - 20, ...voiced);
+  const maxHz = plain && voiced.length ? Math.max(...voiced) * 1.05 : Math.max(220, ...voiced, femThreshold) * 1.05;
+  const minHz = plain && voiced.length ? Math.min(...voiced) * 0.95 : Math.min(80, floor - 20, ...voiced);
 
   const x = (time: number) => pad.l + (time / dur) * iw;
   const y = (f: number) =>

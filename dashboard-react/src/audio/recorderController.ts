@@ -48,6 +48,7 @@ type Session = {
 // or the recorder auto-stopping) reports a dropout once and still yields the
 // partial take from stop().
 export class RecorderController {
+  private generation = 0;
   private session: Session | null = null;
   constructor(
     private onDropout: (d: Dropout) => void,
@@ -56,7 +57,18 @@ export class RecorderController {
 
   async start(): Promise<void> {
     this.release(); // an old session can no longer report anything
+    const generation = this.generation;
     const stream = await this.deps.openMic();
+    try {
+      if (generation !== this.generation) throw new DOMException("Recording cancelled", "AbortError");
+      this.begin(stream);
+    } catch (error) {
+      stream.getTracks().forEach((track) => track.stop());
+      throw error;
+    }
+  }
+
+  private begin(stream: MediaStream) {
     const recorder = this.deps.createRecorder(stream);
     const s: Session = {
       recorder, stream, chunks: [], t0: this.deps.now(),
@@ -78,7 +90,7 @@ export class RecorderController {
   }
 
   private markDropout(s: Session) {
-    if (s.userStop || s.dropped) return;
+    if (this.session !== s || s.userStop || s.dropped) return;
     s.dropped = true;
     const take = partialTake(this.deps.now() - s.t0);
     s.keep = take.keep;
@@ -87,6 +99,7 @@ export class RecorderController {
 
   // Idempotent: repeat calls while in flight get the same promise.
   stop(): Promise<Blob | null> {
+    this.generation++;
     const s = this.session;
     if (!s) return Promise.resolve(null);
     if (s.result) return s.result;
@@ -106,6 +119,7 @@ export class RecorderController {
   }
 
   release() {
+    this.generation++;
     const s = this.session;
     if (!s) return;
     s.userStop = true;

@@ -49,6 +49,55 @@ beforeEach(() => {
 });
 
 describe("RecorderController", () => {
+  it.each(["release", "stop"] as const)("cancels pending permission on %s", async (action) => {
+    const pending = ctl.start();
+    ctl[action]();
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    expect(tracks[0].stopped).toBe(true);
+    expect(recs).toHaveLength(0);
+  });
+
+  it("discards an older grant arriving after the new recorder starts", async () => {
+    const grants: ((stream: MediaStream) => void)[] = [];
+    const openMic = () => new Promise<MediaStream>(resolve => grants.push(resolve));
+    const createRecorder = vi.fn(() => new FakeRecorder() as unknown as MediaRecorder);
+    const controller = new RecorderController(vi.fn(), { openMic, createRecorder, now: () => 0 });
+    const stream = (track: FakeTrack) =>
+      ({ getAudioTracks: () => [track], getTracks: () => [track] }) as unknown as MediaStream;
+    const old = new FakeTrack();
+    const current = new FakeTrack();
+    const first = controller.start();
+    const second = controller.start();
+    grants[1](stream(current));
+    await second;
+    grants[0](stream(old));
+    await expect(first).rejects.toMatchObject({ name: "AbortError" });
+    expect(old.stopped).toBe(true);
+    expect(current.stopped).toBe(false);
+    expect(createRecorder).toHaveBeenCalledTimes(1);
+    controller.release();
+    expect(current.stopped).toBe(true);
+  });
+
+  it.each(["constructor", "start"])("releases all tracks on %s failure", async (step) => {
+    const pair = [new FakeTrack(), new FakeTrack()];
+    const fail = () => { throw new Error(step); };
+    const controller = new RecorderController(d => drops.push(d), {
+      openMic: async () => ({ getTracks: () => pair, getAudioTracks: () => pair } as unknown as MediaStream),
+      createRecorder: () => {
+        if (step === "constructor") fail();
+        const recorder = new FakeRecorder();
+        recorder.start = fail;
+        return recorder as unknown as MediaRecorder;
+      },
+      now: () => 0,
+    });
+    await expect(controller.start()).rejects.toThrow(step);
+    pair[0].end();
+    expect(pair.every(t => t.stopped)).toBe(true);
+    expect(drops).toEqual([]);
+  });
+
   it("user stop delivers the final chunk as one blob, no dropout", async () => {
     await ctl.start();
     clock = 5000;

@@ -60,6 +60,7 @@ function LessonCard(props: {
       <div className="lesson-head">
         <input type="checkbox" checked={done} onChange={onToggleDone} aria-label={t('Mark "{title}" as done', { title: l.title })} />
         <button
+          id={`lesson-toggle-${l.id}`}
           className="lesson-toggle"
           aria-expanded={open}
           aria-controls={open ? `lesson-${l.id}` : undefined}
@@ -124,6 +125,15 @@ export function LessonsView({ openId }: { openId?: number }) {
     saveDone(next);
   }
 
+  const [focusId, setFocusId] = useState<number | null>(null);
+  useEffect(() => {
+    if (focusId === null) return;
+    const target = document.getElementById(`lesson-toggle-${focusId}`);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "center" });
+    setFocusId(null);
+  }, [focusId]);
+
   const next = done.size < LESSONS.length ? nextLesson(done) : null;
   return (
     <div className="lessons">
@@ -140,6 +150,7 @@ export function LessonsView({ openId }: { openId?: number }) {
               onClick={() => {
                 setLevel(0);
                 setOpen(next.id);
+                setFocusId(next.id);
               }}
             >
               {t("Start this lesson")}

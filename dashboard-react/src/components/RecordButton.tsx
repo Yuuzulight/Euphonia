@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRecorder } from "../audio/useRecorder";
 import { dropoutMessage } from "../audio/partialTake";
 import { blobToBase64 } from "../vg-bridge";
@@ -11,12 +11,22 @@ export function RecordButton({
   onRecorded: () => void;
   onRecordingChange?: (recording: boolean) => void;
 }) {
-  const [state, setState] = useState<"idle" | "recording" | "saving" | "error">("idle");
+  const [state, setState] = useState<"idle" | "starting" | "recording" | "saving" | "error">("idle");
   const [label, setLabel] = useState("");
   const [note, setNote] = useState<string | null>(null);
   const rec = useRecorder();
   const stopping = useRef(false);
-  useEffect(() => onRecordingChange?.(state === "recording"), [state]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mounted = useRef(false);
+  const busy = state === "starting" || state === "recording";
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  useLayoutEffect(() => {
+    if (!busy) return;
+    onRecordingChange?.(true);
+    return () => onRecordingChange?.(false);
+  }, [busy, onRecordingChange]);
 
   // Headset dropped mid-take: finish through the normal stop path.
   useEffect(() => {
@@ -24,12 +34,19 @@ export function RecordButton({
   }, [rec.dropout]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function start() {
+    setState("starting");
     stopping.current = false;
     setNote(null);
     try {
       await rec.start();
-      setState("recording");
+      if (mounted.current) setState("recording");
     } catch (e) {
+      if (!mounted.current) return;
+      if (e instanceof DOMException && e.name === "NotAllowedError") {
+        setNote(t("Microphone access denied. Allow access and try again."));
+        setState("idle");
+        return;
+      }
       console.error(e);
       setState("error");
     }
@@ -63,7 +80,7 @@ export function RecordButton({
 
   return (
     <div className="record-panel">
-      {state === "idle" && (
+      {(state === "idle" || state === "starting") && (
         <>
           {note && <span className="cap" role="status">{note}</span>}
           {rec.dropout && <span className="rec-error">{dropoutMessage(rec.dropout)}</span>}
@@ -74,7 +91,7 @@ export function RecordButton({
             value={label}
             onChange={(e) => setLabel(e.target.value)}
           />
-          <button onClick={start}>{t("🎙️ record")}</button>
+          <button disabled={state === "starting"} onClick={start}>{t("🎙️ record")}</button>
         </>
       )}
       {state === "recording" && (
