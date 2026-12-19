@@ -1,4 +1,4 @@
-// Verifies the theme token blocks in dashboard-react/src/index.css:
+// Verifies the theme token blocks in dashboard-react/src/styles/01-base-and-themes.css:
 //   1. every theme declares exactly the same token names as :root
 //   2. every text-on-surface pair clears its WCAG contrast floor
 //   3. the theme ids match electron/src/theme.ts (once that file exists)
@@ -199,7 +199,7 @@ function run(cssPath, electronThemePath, htmlPath) {
 const root = path.join(__dirname, "..");
 const cssArg = process.argv[2]
   ? path.resolve(process.argv[2])
-  : path.join(root, "dashboard-react", "src", "index.css");
+  : path.join(root, "dashboard-react", "src", "styles", "01-base-and-themes.css");
 const failures = run(
   cssArg,
   path.join(root, "electron", "src", "theme.ts"),
