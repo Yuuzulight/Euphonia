@@ -7,6 +7,7 @@ directories:
 files:
   - dist/**/*
   - package.json
+afterPack: build/check-licenses.cjs
 extraResources:
   - from: ../dashboard-react/dist
     to: dashboard
@@ -23,8 +24,12 @@ extraResources:
     to: sidecar
   - from: resources/ffmpeg
     to: ffmpeg
-  - from: resources/licenses
-    to: licenses
+  - from: ../THIRD-PARTY-NOTICES.md
+    to: licenses/THIRD-PARTY-NOTICES.md
+  - from: ../LICENSES/GPL-3.0.txt
+    to: licenses/GPL-3.0.txt
+  - from: ../LICENSE
+    to: licenses/LICENSE
   - from: resources/icon.ico
     to: icon.ico
 # Lets electron-updater (see src/updater.ts) find new releases: it reads

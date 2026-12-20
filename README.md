@@ -135,7 +135,15 @@ I also dedicate my own code and content to the **public domain**, in jurisdictio
 
 **Note on the analyzer's GPL dependency:** `analyze.py` uses **Praat** (via the **parselmouth** library) at runtime, both GPLv3. This repo contains none of their code and is distributed source-only — you install parselmouth separately, via `uv` — so the source stays MIT / public domain. But if you distribute a *bundled artifact* that ships Praat/parselmouth together with this code (a compiled binary, a packaged app, a Docker image with them baked in), that combined work falls under GPLv3 and has to be licensed accordingly.
 
-**What this means for the packaged Euphonia installer:** it bundles `analyze.exe` (a PyInstaller build that freezes in Praat/parselmouth) alongside a GPLv3 ffmpeg build. That's exactly the "bundled artifact" case above — the source code in this repo stays MIT/public domain, but the built installer, as a combined work, is licensed as a whole under GPLv3. License texts for Praat, parselmouth, and the bundled ffmpeg build ship alongside the installer in `electron/resources/licenses/` (see `THIRD-PARTY-LICENSES.md` there), so recipients get the notices GPLv3 requires.
+**What this means for the packaged Euphonia installer:** it bundles `analyze.exe` (a PyInstaller build that freezes in Praat/parselmouth) alongside a GPLv3 ffmpeg build. That's exactly the "bundled artifact" case above — the source code in this repo stays MIT/public domain, but the built installer, as a combined work, is licensed as a whole under GPLv3. Windows builds include [third-party notices](THIRD-PARTY-NOTICES.md), [GPLv3](LICENSES/GPL-3.0.txt) and LICENSE in `resources/licenses/`.
+
+**Release blocker.** Verify the binaries and update the notices before publishing. Collect matching sources, covered dependencies (including the full FFmpeg build's linked libraries), patches, build and installation scripts and required notices. Verify the archives and maintain equivalent access even on external hosts. Rebuild from documented sources or omit components if necessary. Review existing downloads separately.
+
+For GPLv3 section 6(d), place this written source offer next to each installer only after replacing the placeholder with verified links and maintain access for as long as required.
+
+> Download the complete Corresponding Source for this installer at no additional charge from [release-specific source links].
+
+For physical products, accompany them with source under section 6(a) or separately authorize a section 6(b) written offer of free network access to anyone possessing the object code, valid for at least three years and as long as spare parts or customer support are offered for that product model. No physical offer is made here.
 
 ## Credits & third-party assets
 
