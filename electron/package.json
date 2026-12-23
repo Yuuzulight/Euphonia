@@ -9,7 +9,8 @@
   "scripts": {
     "build": "tsc -b",
     "start": "npm run build && electron .",
-    "dist": "npm run build && electron-builder"
+    "dist": "npm run build && electron-builder",
+    "test": "npm run build && node --test --test-concurrency=1 test/trust.test.cjs"
   },
   "devDependencies": {
     "@types/node": "^22.9.0",
