@@ -1,4 +1,5 @@
-import { ipcMain, BrowserWindow } from "electron";
+import { trustedSender } from "./trust";
+import type { BrowserWindow, IpcMain } from "electron";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -26,7 +27,15 @@ function extFromMimeType(mimeType: string): string {
 }
 
 export function registerIpcHandlers(win: BrowserWindow): void {
-  ipcMain.handle("recordings:create", async (_event, payload: CreateRecordingPayload) => {
+  const ipc = win.webContents.ipc;
+  const handle: IpcMain["handle"] = (channel, listener) => {
+    ipc.handle(channel, (event, ...args) => {
+      if (!trustedSender(event)) throw new Error("Untrusted IPC sender");
+      return listener(event, ...args);
+    });
+  };
+
+  handle("recordings:create", async (_event, payload: CreateRecordingPayload) => {
     const tempPath = path.join(
       os.tmpdir(),
       `voicegarden-${randomUUID()}${extFromMimeType(payload.mimeType)}`,
@@ -39,25 +48,26 @@ export function registerIpcHandlers(win: BrowserWindow): void {
     }
   });
 
-  ipcMain.handle("recordings:delete", (_event, id: number) => deleteRecording(id));
-  ipcMain.handle("recordings:deleteAll", () => deleteAllRecordings());
-  ipcMain.handle("recordings:export", () => exportRecordings(win));
+  handle("recordings:delete", (_event, id: number) => deleteRecording(id));
+  handle("recordings:deleteAll", () => deleteAllRecordings());
+  handle("recordings:export", () => exportRecordings(win));
 
-  ipcMain.handle("updates:install", () => installUpdate());
+  handle("updates:install", () => installUpdate());
 
-  ipcMain.handle("settings:getStatus", () => ({ hasKey: getApiKey() !== null }));
-  ipcMain.handle("settings:setKey", (_event, key: string) => setApiKey(key));
-  ipcMain.handle("settings:clearKey", () => clearApiKey());
+  handle("settings:getStatus", () => ({ hasKey: getApiKey() !== null }));
+  handle("settings:setKey", (_event, key: string) => setApiKey(key));
+  handle("settings:clearKey", () => clearApiKey());
 
-  ipcMain.handle("insights:get", (_event, recordingId: number) => readCachedInsight(recordingId));
-  ipcMain.handle("insights:generate", (_event, recording: RecordingSummary) =>
+  handle("insights:get", (_event, recordingId: number) => readCachedInsight(recordingId));
+  handle("insights:generate", (_event, recording: RecordingSummary) =>
     generateInsight(recording),
   );
-  ipcMain.handle("insights:regenerateWithGemini", (_event, recording: RecordingSummary) =>
+  handle("insights:regenerateWithGemini", (_event, recording: RecordingSummary) =>
     regenerateWithGemini(recording),
   );
 
-  ipcMain.on("theme:set", (_event, id: unknown) => {
+  ipc.on("theme:set", (event, id: unknown) => {
+    if (!trustedSender(event)) return;
     // The `id: string` on the preload side is only a compile-time promise —
     // a compromised or buggy renderer can send anything over the wire, so
     // main must not trust the payload's shape before it reaches theme.ts's

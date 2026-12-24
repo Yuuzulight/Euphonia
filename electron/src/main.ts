@@ -1,4 +1,5 @@
 import { app, BrowserWindow, Menu, shell } from "electron";
+import { externalDestination, isDashboard } from "./trust";
 import path from "node:path";
 import { registerAppProtocolScheme, registerAppProtocolHandler } from "./protocol";
 import { registerIpcHandlers } from "./ipcHandlers";
@@ -36,23 +37,26 @@ function createWindow(): BrowserWindow {
       nodeIntegration: false,
     },
   });
-  win.loadURL("app://dashboard/index.html");
+  function openAllowedLink(raw: string): void {
+    const destination = externalDestination(raw);
+    if (destination) {
+      void shell.openExternal(destination).catch(() => console.warn("Unable to open external link"));
+    }
+  }
 
-  // Any window.open()/target="_blank" (e.g. the onboarding modal's Google AI
-  // Studio link) must go to the OS browser, never a new BrowserWindow — a new
-  // BrowserWindow would inherit this preload script and expose window.euphonia
-  // to whatever remote origin it navigated to.
   win.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
+    openAllowedLink(url);
     return { action: "deny" };
   });
   win.webContents.on("will-navigate", (event, url) => {
-    if (!url.startsWith("app://")) {
+    if (!isDashboard(url)) {
       event.preventDefault();
-      shell.openExternal(url);
+      openAllowedLink(url);
     }
   });
 
+  registerIpcHandlers(win);
+  win.loadURL("app://dashboard/index.html");
   return win;
 }
 
@@ -60,7 +64,6 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   registerAppProtocolHandler();
   const win = createWindow();
-  registerIpcHandlers(win);
   checkForUpdates(win);
 
   app.on("activate", () => {
