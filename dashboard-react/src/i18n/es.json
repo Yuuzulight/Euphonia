@@ -524,7 +524,7 @@
   "· the \"size\" your voice sounds, separate from pitch": "· la \"amplitud\" de tu voz, independiente del tono",
   "· where your voice holds vs. falls out of register": "· dónde tu voz se mantiene dentro del rango y dónde sale de él",
   "← deeper / larger tract": "← más profundo / mayor amplitud",
-  "⏳ loading Praat engine (WebAssembly)…": "⏳ cargando el motor de Praat (WebAssembly)…",
+  "⏳ loading YIN/LPC engine (WebAssembly)…": "⏳ cargando el motor de YIN/LPC (WebAssembly)…",
   "⏹️ stop & analyze": "⏹️ detener y analizar",
   "● dots = how each phrase landed": "● los puntos indican cómo cada frase se pronunció",
   "⚙️ Settings": "⚙️ Configuración",

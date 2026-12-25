@@ -5,7 +5,17 @@ do not apply to rights granted under those terms.
 
 Original Euphonia attribution: Copyright (c) 2026 Rachel.
 See LICENSE for the current Euphonia source license.
-The packaged distribution includes GPLv3 software. You may copy, modify
+
+## Replacement analyzer source configuration
+
+The shared NumPy analyzer uses YIN and LPC. Windows resource rules omit
+the Parselmouth wheel and FFmpeg CLI. Electron's separate ffmpeg.dll remains
+subject to binary, codec, source and license checks by release engineering
+and counsel. No rebuilt installer has been verified by this source review.
+
+## Historical Windows v0.5.1 distribution
+
+The historical distribution includes GPLv3 software. You may copy, modify
 and redistribute the covered software under the GNU General Public License
 version 3. See GPL-3.0.txt alongside this notice (LICENSES/GPL-3.0.txt in
 the repository) for the complete terms, including sections 4 and 6.
@@ -13,7 +23,7 @@ There is no warranty to the extent permitted by law, including no implied
 warranty of merchantability or fitness for a particular purpose.
 Preserve upstream notices and any permissions for later GPL versions.
 
-## Source access for Windows downloads (GPLv3 section 6(d))
+### Historical source access for Windows downloads (GPLv3 section 6(d))
 
 Use the [release matching your installer](https://github.com/Yuuzulight/Euphonia/releases)
 for Euphonia source and build scripts. For the inspected v0.5.1 payload,
@@ -49,7 +59,7 @@ and derived measurements for reference.json. The adapted clips remain
 under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
 No endorsement is implied.
 
-## Browser analyzer shipped in dashboard resources
+## Historical browser analyzer in prior dashboard resources
 
 Praat-Parselmouth 0.5.0.dev0 (Yannick Jadoul and contributors), GPL-3.0-or-later, includes Praat and pybind11 notices inside the wheel under dist-info/licenses. The WebAssembly build adapts the declaration and call in praat/sys/HyperPage.cpp to pass optionalEditor. The native 0.4.7 source above does not cover this build. Matching patched source and change date remain to be supplied.
 

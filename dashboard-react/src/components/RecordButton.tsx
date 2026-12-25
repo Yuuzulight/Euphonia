@@ -1,3 +1,5 @@
+import { isBrowserMode } from "../browser/installBridge";
+import { blobToMonoWav } from "../wasm/wavEncode";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRecorder } from "../audio/useRecorder";
 import { dropoutMessage } from "../audio/partialTake";
@@ -63,10 +65,13 @@ export function RecordButton({
     }
     setState("saving");
     try {
-      const audioBase64 = await blobToBase64(blob);
+      const take = isBrowserMode ? blob : new Blob(
+        [new Uint8Array(await blobToMonoWav(blob))], { type: "audio/wav" },
+      );
+      const audioBase64 = await blobToBase64(take);
       await window.euphonia.createRecording({
         audioBase64,
-        mimeType: blob.type,
+        mimeType: take.type,
         label: label.trim() || "untitled take",
       });
       setLabel("");

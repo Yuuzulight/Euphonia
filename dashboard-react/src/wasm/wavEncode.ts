@@ -1,7 +1,7 @@
 // Browser-side replacement for analyze.py's to_wav_mono() (which shells out
 // to ffmpeg): decodes whatever the recorder produced (webm/opus, etc.) via
 // the Web Audio API, resamples to mono 44.1kHz (matching ffmpeg's target),
-// and hand-encodes a 16-bit PCM WAV -- Praat/parselmouth only needs to read
+// and hand-encodes a 16-bit PCM WAV -- the analyzer only needs to read
 // bytes off Pyodide's virtual filesystem, so no ffmpeg build is needed here.
 
 function encodePcm16Wav(samples: Float32Array, sampleRate: number): Uint8Array {
@@ -36,8 +36,12 @@ const TARGET_SAMPLE_RATE = 44100;
 export async function blobToMonoWav(blob: Blob): Promise<Uint8Array> {
   const arrayBuf = await blob.arrayBuffer();
   const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-  const decoded = await ctx.decodeAudioData(arrayBuf);
-  await ctx.close();
+  let decoded: AudioBuffer;
+  try {
+    decoded = await ctx.decodeAudioData(arrayBuf);
+  } finally {
+    await ctx.close();
+  }
   const offline = new OfflineAudioContext(1, Math.ceil(decoded.duration * TARGET_SAMPLE_RATE), TARGET_SAMPLE_RATE);
   const src = offline.createBufferSource();
   src.buffer = decoded;

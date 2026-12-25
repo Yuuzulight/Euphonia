@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { onEngineStatus, getEngine, type EngineStatus } from "../wasm/pyodideEngine";
 import { engineBadgeText } from "../lib/engineBadge";
 
-// Browser-mode-only indicator: this build is running the WASM Praat engine
+// Browser-mode-only indicator: this build is running the WASM YIN/LPC engine
 // instead of the desktop app's native sidecar. Also kicks off the (lazy)
 // engine boot on mount, so it's warm before the first recording.
 export function EngineStatusBadge() {

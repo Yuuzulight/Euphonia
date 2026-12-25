@@ -76,7 +76,7 @@ To remove a single take, use the small 🗑️ button on its card in **All recor
 
 **[mashironlabs.com/euphonia](https://mashironlabs.com/euphonia/)** — no install, no account. Works on any platform with a modern browser, phone included.
 
-This runs the same Praat voice-analysis engine as the desktop app, compiled to WebAssembly. Audio and analysis stay in your browser. Recordings live in IndexedDB for the current browser profile and site. You can export or import a full backup from Settings.
+The browser runs the shared NumPy YIN/LPC analyzer through Pyodide. Audio and analysis stay in your browser. Recordings live in IndexedDB for the current browser profile and site. You can export or import a full backup from Settings.
 
 If you used Euphonia on GitHub Pages, open the [legacy transfer page](https://yuuzulight.github.io/Euphonia/transfer/) in the same browser profile, download a full backup, and import it on the [Mashiron Labs transfer page](https://mashironlabs.com/euphonia/transfer/). The backup includes recordings, audio, analysis, saved insights, and an optional theme. Re-enter any Gemini API key on the new site.
 
@@ -104,7 +104,7 @@ If that sounds like more than you want, use the desktop app above instead.
 
 ## Building the desktop app
 
-Prerequisites: **uv** (Python), **Node + npm**, and **ffmpeg** on your PATH for the dev build steps below. The packaged app bundles its own copy of ffmpeg for end users.
+Prerequisites include uv (Python) and Node + npm. Non-WAV CLI conversion separately requires an external FFmpeg installation.
 
 ```fish
 # 1. Build the dashboard UI
@@ -114,16 +114,12 @@ cd dashboard-react && npm install && npm run build && cd ..
 uv sync
 uv run scripts/build_sidecar.py          # → dist-sidecar/analyze.exe
 
-# 3. Stage a static ffmpeg build for bundling (not committed — fetch your own)
-#    See the source URL comment at the top of electron/electron-builder.yml.
-#    Place the binary at: electron/resources/ffmpeg/ffmpeg.exe
-
-# 4. Build the Electron app + installer
+# 3. Build the Electron app + installer
 cd electron && npm install && npm run build && npx electron-builder
 # → electron/release/*.exe (installer) and electron/release/win-unpacked/ (unpacked build)
 ```
 
-To run it in dev without packaging: `cd electron && npm run build && npx electron .`. This spawns `analyze.py` via `uv run` instead of a frozen sidecar, so you'll still need `ffmpeg` on PATH.
+To run it in dev without packaging: `cd electron && npm run build && npx electron .`. This spawns `analyze.py` via `uv run` instead of a frozen sidecar.
 
 The full architecture — the Electron shell, the `app://` protocol that bridges the renderer to your local files, the IPC surface, the Gemini insight generation — is documented in `ARCHITECTURE.md`.
 
@@ -131,7 +127,7 @@ The full architecture — the Electron shell, the `app://` protocol that bridges
 
 Euphonia is available under the [Mashiron License, Version 1.0 ? Non-Commercial](LICENSE) (`Mashiron-NC-1.0`). See the [Mashiron Labs notice](NOTICE). Commercial use and third-party AI training require a separate written agreement with Mashiron Labs. Third-party components and assets retain their own licenses.
 
-**Windows installer.** The analyzer uses Praat through parselmouth. The packaged installer bundles both in `analyze.exe` alongside a GPLv3 build of FFmpeg. Windows builds include [third-party notices](THIRD-PARTY-NOTICES.md), [GPLv3](LICENSES/GPL-3.0.txt) and LICENSE in `resources/licenses/`.
+**Windows installer.** Review [third-party notices](THIRD-PARTY-NOTICES.md) and the [license audit](docs/LICENSE_AUDIT.md). Electron ffmpeg.dll remains a separate review item.
 
 **Release blocker.** Review licensing compatibility before distributing the bundled installer. Verify the binaries and update the notices before publishing. Collect matching sources, covered dependencies (including the full FFmpeg build's linked libraries), patches, build and installation scripts and required notices. Verify the archives and maintain equivalent access even on external hosts. Rebuild from documented sources or omit components if necessary. Review existing downloads separately.
 
@@ -144,5 +140,5 @@ For physical products, accompany them with source under section 6(a) or separate
 ## Credits & third-party assets
 
 - **Reference voices** — the preview clips in `dashboard-react/public/reference-audio/` and the measured values in `reference.json` come from the **VCTK Corpus** (CSTR, University of Edinburgh — Veaux, Yamagishi & MacDonald), licensed **CC BY 4.0**. The clips were trimmed and transcoded but remain under CC BY 4.0. <https://datashare.ed.ac.uk/handle/10283/3443> · <https://creativecommons.org/licenses/by/4.0/>
-- **Praat** (Boersma & Weenink) and **parselmouth** (Jadoul, Thompson & de Boer), both GPLv3, power `analyze.py`.
+- Pitch estimation follows [YIN](https://doi.org/10.1121/1.1458024). Formants use autocorrelation LPC. HNR, jitter and shimmer are currently unavailable. Historical reference values need recalibration.
 - Other dependencies (React, Vite, Electron, wavesurfer.js, NumPy, …) retain their own respective licenses.

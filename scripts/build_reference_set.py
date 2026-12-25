@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["praat-parselmouth", "numpy", "huggingface_hub", "pyarrow"]
+# dependencies = ["numpy", "huggingface_hub", "pyarrow"]
 # ///
 """Build / refresh the reference-voice set for Euphonia 💗
 
@@ -32,8 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-import parselmouth  # noqa: E402
-from analyze import analyze, to_wav_mono  # noqa: E402
+from analyze import Sound, analyze, to_wav_mono  # noqa: E402
 
 CACHE = ROOT / ".refcache"
 CLIPS = CACHE / "clips"
@@ -138,7 +137,7 @@ def measure(clips: list[Path]) -> dict:
     mets = []
     for c in clips:
         try:
-            mets.append(analyze(parselmouth.Sound(str(to_wav_mono(c)))))
+            mets.append(analyze(Sound(to_wav_mono(c))))
         except Exception as e:  # noqa: BLE001
             print(f"    skip {c.name}: {e!r}")
     if not mets:
