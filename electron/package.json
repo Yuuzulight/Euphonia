@@ -2,6 +2,7 @@
   "name": "Euphonia",
   "productName": "Euphonia",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "version": "0.5.1",
   "description": "Euphonia desktop app — voice-training recorder and analyzer",
   "author": "Euphonia contributors",

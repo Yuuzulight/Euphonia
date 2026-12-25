@@ -1,6 +1,7 @@
 ﻿# Euphonia for Windows — third-party notices
 
-Euphonia's MIT notice (Copyright (c) 2026 Rachel) is in LICENSE.
+Original Euphonia attribution: Copyright (c) 2026 Rachel.
+See LICENSE for the current Euphonia source license.
 The packaged distribution includes GPLv3 software. You may copy, modify
 and redistribute the covered software under the GNU General Public License
 version 3. See GPL-3.0.txt alongside this notice (LICENSES/GPL-3.0.txt in

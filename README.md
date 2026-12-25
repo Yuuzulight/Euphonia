@@ -129,15 +129,11 @@ The full architecture — the Electron shell, the `app://` protocol that bridges
 
 ## License
 
-All code and content I wrote — `analyze.py`, the React dashboard, the annotation skill, and the docs — is licensed under the **MIT License** (see `LICENSE`).
+Euphonia is available under the [Mashiron License, Version 1.0 ? Non-Commercial](LICENSE) (`Mashiron-NC-1.0`). See the [Mashiron Labs notice](NOTICE). Commercial use and third-party AI training require a separate written agreement with Mashiron Labs. Third-party components and assets retain their own licenses.
 
-I also dedicate my own code and content to the **public domain**, in jurisdictions where that's legally meaningful — use it under the MIT License or as public domain, whichever suits you. (Many countries lack a legal framework for public-domain dedication, which is why the MIT License is there too.) This doesn't apply to the third-party assets credited below.
+**Windows installer.** The analyzer uses Praat through parselmouth. The packaged installer bundles both in `analyze.exe` alongside a GPLv3 build of FFmpeg. Windows builds include [third-party notices](THIRD-PARTY-NOTICES.md), [GPLv3](LICENSES/GPL-3.0.txt) and LICENSE in `resources/licenses/`.
 
-**Note on the analyzer's GPL dependency:** `analyze.py` uses **Praat** (via the **parselmouth** library) at runtime, both GPLv3. This repo contains none of their code and is distributed source-only — you install parselmouth separately, via `uv` — so the source stays MIT / public domain. But if you distribute a *bundled artifact* that ships Praat/parselmouth together with this code (a compiled binary, a packaged app, a Docker image with them baked in), that combined work falls under GPLv3 and has to be licensed accordingly.
-
-**What this means for the packaged Euphonia installer:** it bundles `analyze.exe` (a PyInstaller build that freezes in Praat/parselmouth) alongside a GPLv3 ffmpeg build. That's exactly the "bundled artifact" case above — the source code in this repo stays MIT/public domain, but the built installer, as a combined work, is licensed as a whole under GPLv3. Windows builds include [third-party notices](THIRD-PARTY-NOTICES.md), [GPLv3](LICENSES/GPL-3.0.txt) and LICENSE in `resources/licenses/`.
-
-**Release blocker.** Verify the binaries and update the notices before publishing. Collect matching sources, covered dependencies (including the full FFmpeg build's linked libraries), patches, build and installation scripts and required notices. Verify the archives and maintain equivalent access even on external hosts. Rebuild from documented sources or omit components if necessary. Review existing downloads separately.
+**Release blocker.** Review licensing compatibility before distributing the bundled installer. Verify the binaries and update the notices before publishing. Collect matching sources, covered dependencies (including the full FFmpeg build's linked libraries), patches, build and installation scripts and required notices. Verify the archives and maintain equivalent access even on external hosts. Rebuild from documented sources or omit components if necessary. Review existing downloads separately.
 
 For GPLv3 section 6(d), place this written source offer next to each installer only after replacing the placeholder with verified links and maintain access for as long as required.
 
