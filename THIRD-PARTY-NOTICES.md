@@ -1,5 +1,8 @@
 ﻿# Euphonia for Windows — third-party notices
 
+Third-party components retain their own terms. Mashiron-NC-1.0 restrictions
+do not apply to rights granted under those terms.
+
 Original Euphonia attribution: Copyright (c) 2026 Rachel.
 See LICENSE for the current Euphonia source license.
 The packaged distribution includes GPLv3 software. You may copy, modify
@@ -45,3 +48,29 @@ Euphonia trimmed and transcoded excerpts for reference-audio/*.mp3
 and derived measurements for reference.json. The adapted clips remain
 under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
 No endorsement is implied.
+
+## Browser analyzer shipped in dashboard resources
+
+Praat-Parselmouth 0.5.0.dev0 (Yannick Jadoul and contributors), GPL-3.0-or-later, includes Praat and pybind11 notices inside the wheel under dist-info/licenses. The WebAssembly build adapts the declaration and call in praat/sys/HyperPage.cpp to pass optionalEditor. The native 0.4.7 source above does not cover this build. Matching patched source and change date remain to be supplied.
+
+## Desktop and dashboard package inventory
+
+Electron 45.0.0 (MIT) includes separately licensed Chromium, Node.js and other components. Consult the matching Electron license and Chromium credits for their individual terms. The following entries reflect production lockfile declarations. Full upstream notices still need to accompany release binaries.
+
+### Desktop
+
+- **Python-2.0** - argparse 2.0.1.
+- **MIT** - builder-util-runtime 9.7.0, debug 4.4.3, electron-updater 6.8.9, fs-extra 10.1.0, js-yaml 4.3.2, jsonfile 6.2.1, lazy-val 1.0.5, lodash.escaperegexp 4.1.2, lodash.isequal 4.5.0, ms 2.1.3, tiny-typed-emitter 2.1.0, universalify 2.0.1.
+- **ISC** - semver 7.7.4, graceful-fs 4.2.11.
+- **BlueOak-1.0.0** - sax 1.6.1.
+
+### Dashboard
+
+- **BSD-3-Clause** - @wavesurfer/react 1.0.12, wavesurfer.js 7.12.8.
+- **MIT** - fft.js 4.0.4, js-tokens 4.0.0, loose-envify 1.4.0, pitchy 4.1.0, react 18.3.1, react-dom 18.3.1, react-icons 5.6.0, scheduler 0.23.2.
+
+## Additional runtime and artwork credits
+
+- CPython 3.13 series (Python Software Foundation License and included notices), NumPy 2.5.0 (BSD-3-Clause plus separately licensed bundled libraries), and the PyInstaller 6.21.0 bootloader (GPL with distribution exception).
+- Feather icons via react-icons/fi, MIT, Copyright (c) 2013-2023 Cole Bemis. See [Feather license](https://github.com/feathericons/feather/blob/main/LICENSE).
+- Quicksand Latin variable font, Copyright 2011 The Quicksand Project Authors, Reserved Font Name Quicksand. See [SIL Open Font License 1.1](https://github.com/google/fonts/blob/main/ofl/quicksand/OFL.txt).
