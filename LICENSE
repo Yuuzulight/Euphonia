@@ -1,21 +1,72 @@
-MIT License
+Mashiron License, Version 1.0 — Non-Commercial (Mashiron-NC-1.0)
+Copyright (c) 2026 Mashiron Labs. All rights reserved.
 
-Copyright (c) 2026 Rachel
+1. Definitions
+   - "Licensor" means Mashiron Labs.
+   - "Software" means the source code, object code, documentation, UI assets,
+     scripts, and accompanying files made available by Licensor under this
+     License.
+   - "You" (or "Your") means an individual or legal entity exercising
+     permissions granted by this License.
+   - "Non-Commercial Use" means personal, educational, academic research, or
+     internal evaluation use that is not primarily intended for or directed
+     toward commercial advantage or monetary compensation.
+   - "Competing Use" means offering, selling, licensing, rebranding, or
+     operating the Software (or a derivative work thereof) as a commercial
+     product, paid plugin, or hosted/managed service for third parties.
+   - "AI Training" means using the Software, in whole or in part, to train,
+     fine-tune, distill, align, or build weights, embeddings, or parameters
+     for any machine learning model, neural network, or automated code/text
+     generation system (including, without limitation, commercial or hosted
+     foundation models such as Claude, ChatGPT, or similar systems), or
+     including the Software in any dataset assembled for such purposes.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+2. Permitted Non-Commercial & Evaluation License
+   Subject to the terms and conditions of this License (including Section 6),
+   Licensor grants You a worldwide, non-exclusive, royalty-free, revocable
+   license to view, build, run, modify, and use the Software solely for
+   Non-Commercial Use, and to share non-commercial modifications under this
+   same License.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+3. Restrictions (No Competing Commercial Use & No Third-Party AI Training)
+   Without a separate written commercial agreement signed by Licensor, You
+   may NOT:
+   (a) engage in any Competing Use or commercial redistribution of the
+       Software or its derivative works;
+   (b) remove, obscure, or alter any copyright, license, or attribution notice
+       (including any NOTICE file); or
+   (c) use, copy, scrape, index, ingest, or distribute the Software (or any
+       derivative work thereof) for AI Training.
+   Nothing in this License restricts Licensor from using or relicensing the
+   Software for any purpose, including Licensor's own internal AI systems.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+4. Trademarks, Brand & Original Assets Reserved
+   All rights in Mashiron Labs trade names, trademarks, logos, product names,
+   website designs, and original character/mascot artwork are strictly
+   reserved by Licensor.
+
+5. Commercial Licensing
+   For commercial use, enterprise deployment, or commercial redistribution,
+   contact Mashiron Labs for a separate commercial license.
+
+6. License Updates & Superseding Terms
+   Licensor reserves the right to modify, update, or replace this License at
+   any time at its sole discretion. Any updated or superseding license
+   published by Licensor in the Software repository or on
+   https://mashironlabs.com takes effect immediately upon publication (or on
+   the effective date stated therein) and supersedes prior versions for all
+   continued use, downloads, modifications, and distributions of the Software.
+   If You do not agree to the updated terms, You must cease using and
+   distributing the Software.
+
+7. Termination
+   Your rights under this License terminate automatically upon any breach of
+   Section 3 or failure to comply with a superseding license under Section 6.
+
+8. Disclaimer of Warranty & Limitation of Liability
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL
+   LICENSOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN
+   AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN
+   CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
