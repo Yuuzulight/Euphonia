@@ -123,6 +123,10 @@ def backfill(paths: Paths) -> None:
 
 
 def main() -> None:
+    # Keep the pipe's native encoding, escaping unsupported filenames and
+    # status symbols. This also covers argparse help on Windows.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description="Analyze a voice training recording 💗")
     parser.add_argument("audio", nargs="?", help="Path to the audio file (mp3/m4a/wav/...)")
     parser.add_argument("--label", help="What you were trying this take")

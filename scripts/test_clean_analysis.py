@@ -1,4 +1,5 @@
 """Run serially with python -m unittest scripts.test_clean_analysis."""
+import io
 import json
 import math
 from pathlib import Path
@@ -20,6 +21,39 @@ class AnalysisTests(unittest.TestCase):
     def test_voicing(self):
         for frame in (np.zeros(800), np.ones(800), np.random.default_rng(42).normal(size=800)):
             self.assertEqual(yin(frame, 16000), 0.)
+
+    def test_above_ceiling(self):
+        for rate in (16000, 44100):
+            for hz in (550, 600, 900):
+                with self.subTest(rate=rate, hz=hz):
+                    frame = np.sin(2*np.pi*hz*np.arange(round(rate*.04))/rate)
+                    self.assertEqual(yin(frame, rate), 0.)
+
+    def test_invalid_lpc(self):
+        with patch("numpy.roots", side_effect=AssertionError):
+            for bad in (math.nan, math.inf, -math.inf):
+                x = np.arange(128, dtype=float)
+                x[40] = bad
+                self.assertEqual(lpc_poles(x, 16000), [])
+
+    def test_short_clip(self):
+        with patch("numpy.roots", side_effect=AssertionError):
+            for n in (0, 1, 10):
+                x = np.arange(n, dtype=float)
+                self.assertEqual(lpc_poles(x, 16000), [])
+                self.assertEqual(yin(x, 16000), 0.)
+            row = self.run_pcm(np.array([.25]), 16000)
+            self.assertIsNone(row["pitch"]["mean_hz"])
+            self.assertIsNone(row["formants"]["f1_hz"])
+
+    def test_legacy_pipe(self):
+        for encoding in ("cp1252", "ascii"):
+            buf = io.BytesIO()
+            with io.TextIOWrapper(buf, encoding=encoding) as stream, patch.object(sys, "stdout", stream):
+                self.run_pcm(np.zeros(800), 16000)
+                stream.flush()
+                self.assertEqual(stream.encoding, encoding)
+                self.assertIn("Saved.", buf.getvalue().decode(encoding))
 
     def test_pitch(self):
         for rate in (16000, 44100):

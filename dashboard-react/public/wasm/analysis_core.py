@@ -19,19 +19,22 @@ def yin(frame, rate, floor=75., ceiling=500.):
     diff = energy[n] + energy[n:] - energy[:-n] - 2 * np.correlate(frame, frame[:n])
     diff = np.maximum(diff[1:], 0.)
     cmnd = np.r_[1., diff * np.arange(1, limit + 1) / np.maximum(diff.cumsum(), 1e-20)]
-    for i in range(start, limit):
+    # Test the first credible period before applying bounds. Skipping short
+    # lags lets multiples of an above-ceiling period masquerade as speech.
+    for i in range(2, limit):
         a, b, c = cmnd[i-1:i+2]
         if b < .15 and a > b <= c:
             lag = i + .5 * (a - c) / (a + c - 2*b)
             hz = rate / lag
             if floor * .998 <= hz <= ceiling * 1.002:
                 return min(ceiling, max(floor, hz))
+            return 0.
     return 0.
 
 
 def lpc_poles(x, rate, order=10):
     """Autocorrelation LPC via Levinson-Durbin. Return (Hz, bandwidth Hz)."""
-    if len(x) <= order:
+    if len(x) <= order or not np.isfinite(x).all():
         return []
     x = (x - np.mean(x)) * np.hamming(len(x))
     r = np.array([x[k:] @ x[:len(x)-k] for k in range(order + 1)])
@@ -41,7 +44,7 @@ def lpc_poles(x, rate, order=10):
         if error <= 1e-12:
             return []
         reflection = -(coeff @ r[k:0:-1]) / error
-        if abs(reflection) >= 1:
+        if not math.isfinite(reflection) or abs(reflection) >= 1:
             return []
         coeff = np.r_[coeff, 0.] + reflection * np.r_[0., coeff[::-1]]
         error *= 1 - reflection**2
