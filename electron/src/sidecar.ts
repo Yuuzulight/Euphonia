@@ -9,12 +9,6 @@ export interface AnalyzeInput {
   note?: string;
 }
 
-function getFfmpegBinPath(): string | null {
-  if (!app.isPackaged) return null; // rely on ffmpeg already on PATH in dev
-  const ext = process.platform === "win32" ? ".exe" : "";
-  return path.join(process.resourcesPath, "ffmpeg", `ffmpeg${ext}`);
-}
-
 function getSidecarCommand(): { cmd: string; args: string[]; cwd: string } {
   const repoRoot = path.resolve(__dirname, "..", "..");
   if (!app.isPackaged) {
@@ -37,10 +31,8 @@ export function runAnalyze(input: AnalyzeInput): Promise<void> {
   ];
   if (input.note) fullArgs.push("--note", input.note);
 
-  const ffmpegBin = getFfmpegBinPath();
   const env = {
     ...process.env,
-    ...(ffmpegBin ? { FFMPEG_BIN: ffmpegBin } : {}),
     // analyze.py prints emoji; on Windows a piped stdout falls back to the
     // OS ANSI codepage (cp1252), which can't encode them and crashes the
     // process. Force UTF-8 stdio regardless of console codepage.

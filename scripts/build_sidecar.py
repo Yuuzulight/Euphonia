@@ -25,12 +25,8 @@ def main() -> None:
             str(ROOT / "build-sidecar"),
             "--specpath",
             str(ROOT / "build-sidecar"),
-            # parselmouth (Praat bindings) and numpy are C-extension-heavy —
-            # PyInstaller's default import scan misses their compiled/data
-            # payloads, so collect each fully rather than hoping hidden-import
-            # guesses cover it.
-            "--collect-all",
-            "parselmouth",
+            "--paths",
+            str(ROOT / "dashboard-react" / "public" / "wasm"),
             "--collect-all",
             "numpy",
             # Force UTF-8-safe stdio before analyze.py's emoji prints run — the

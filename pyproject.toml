@@ -5,7 +5,6 @@ description = "Add your description here"
 requires-python = ">=3.13"
 dependencies = [
     "numpy>=2.5.0",
-    "praat-parselmouth>=0.4.7",
 ]
 
 [dependency-groups]

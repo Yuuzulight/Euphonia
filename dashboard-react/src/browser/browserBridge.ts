@@ -2,7 +2,7 @@
 // Electron preload script exposes (vg-bridge.ts) -- so every existing
 // component (RecordButton, GeneratedInsight, RecordingCard, OnboardingModal)
 // works completely unmodified. Recording -> analysis goes through the WASM
-// Praat engine (../wasm/) instead of spawning a sidecar process; storage
+// YIN/LPC engine (../wasm/) instead of spawning a sidecar process; storage
 // goes through IndexedDB (./db.ts) instead of the OS filesystem.
 //
 // Known gaps vs. the desktop app (by design, for this feasibility slice):

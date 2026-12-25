@@ -1,33 +1,72 @@
-# ffmpeg.exe sourced from: https://github.com/GyanD/codexffmpeg/releases/download/8.1.2/ffmpeg-8.1.2-full_build.zip
 appId: com.euphonia.desktop
 productName: Euphonia
 icon: resources/icon.ico
 directories:
   output: release
 files:
-  - dist/**/*
+  - dist/gemini.js
+  - dist/insights.js
+  - dist/ipcHandlers.js
+  - dist/main.js
+  - dist/paths.js
+  - dist/preload.js
+  - dist/protocol.js
+  - dist/recordings.js
+  - dist/settings.js
+  - dist/sidecar.js
+  - dist/templateInsight.js
+  - dist/theme.js
+  - dist/trust.js
+  - dist/updater.js
+  - dist/zones.js
   - package.json
 afterPack: build/check-licenses.cjs
 extraResources:
   - from: ../dashboard-react/dist
     to: dashboard
-    # dashboard-react/dist mirrors whatever's in dashboard-react/public/ at
-    # build time, which can include real recordings if the build machine has
-    # ever run the CLI dev workflow (uv run analyze.py with no --output-root).
-    # Exclude them so a builder's own voice data never ships in the installer.
     filter:
-      - "**/*"
-      - "!recordings.json"
-      - "!audio/**"
-      - "!analysis/**"
-  - from: ../dist-sidecar
-    to: sidecar
-  - from: resources/ffmpeg
-    to: ffmpeg
+      - "index.html"
+      - "assets/*.js"
+      - "assets/*.css"
+      - "assets/*.woff2"
+      - "apple-touch-icon.png"
+      - "favicon-16.png"
+      - "favicon-32.png"
+      - "favicon.ico"
+      - "favicon.svg"
+      - "reference-audio/vctk_f294.mp3"
+      - "reference-audio/vctk_f297.mp3"
+      - "reference-audio/vctk_f299.mp3"
+      - "reference-audio/vctk_f300.mp3"
+      - "reference-audio/vctk_f301.mp3"
+      - "reference-audio/vctk_f305.mp3"
+      - "reference-audio/vctk_f306.mp3"
+      - "reference-audio/vctk_f308.mp3"
+      - "reference-audio/vctk_f310.mp3"
+      - "reference-audio/vctk_f318.mp3"
+      - "reference-audio/vctk_f329.mp3"
+      - "reference-audio/vctk_f330.mp3"
+      - "reference-audio/vctk_f333.mp3"
+      - "reference-audio/vctk_f339.mp3"
+      - "reference-audio/vctk_f341.mp3"
+      - "reference-audio/vctk_f361.mp3"
+      - "reference-audio/vctk_f362.mp3"
+      - "reference-audio/vctk_m311.mp3"
+      - "reference-audio/vctk_m334.mp3"
+      - "reference-audio/vctk_m345.mp3"
+      - "reference-audio/vctk_m360.mp3"
+      - "reference.json"
+      - "transfer/index.html"
+      - "transfer/transfer.css"
+      - "transfer/transfer.js"
+  - from: ../dist-sidecar/analyze.exe
+    to: sidecar/analyze.exe
   - from: ../THIRD-PARTY-NOTICES.md
     to: licenses/THIRD-PARTY-NOTICES.md
   - from: ../LICENSES/GPL-3.0.txt
     to: licenses/GPL-3.0.txt
+  - from: ../NOTICE
+    to: licenses/NOTICE
   - from: ../LICENSE
     to: licenses/LICENSE
   - from: resources/icon.ico

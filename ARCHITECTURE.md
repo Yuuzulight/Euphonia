@@ -36,7 +36,7 @@ annotation template are all here — but there may be **no recordings yet** (emp
 
 **Bootstrap:**
 ```fish
-uv sync                                   # Python deps (parselmouth, numpy) → .venv
+uv sync                                   # Python deps (numpy) → .venv
 cd dashboard-react && npm install         # dashboard deps
 npm run dev                               # → http://localhost:5173
 ```
@@ -612,17 +612,15 @@ rooted at the OS userData dir instead:
 
 See the root `README.md`'s "Building the desktop app" section for the exact
 commands. In short: `dashboard-react` build → `uv run scripts/build_sidecar.py`
-(produces `dist-sidecar/analyze.exe`, gitignored) → stage a static ffmpeg binary at
-`electron/resources/ffmpeg/ffmpeg.exe` (gitignored, fetch your own — see the source
-URL comment in `electron/electron-builder.yml`) → `electron` build → `electron-builder`.
-`dist-sidecar/`, `electron/resources/ffmpeg/`, and `electron/release/` are all
+(produces dist-sidecar/analyze.exe) then build Electron and run electron-builder.
+dist-sidecar/ and electron/release/ are
 gitignored build output; only `electron/resources/licenses/` and
 `electron/resources/icon.ico` are real, committed assets.
 
 **CI**: `.github/workflows/ci.yml` runs on every push/PR to `main` — builds both
 npm packages and runs the regression scripts above (`test_protocol_paths.js`,
 `test_theme_tokens.js`, `test_analyze_paths.py` via `uv`). It does not build the
-installer (no Windows runner, no ffmpeg/PyInstaller staging) — that stays a
+installer (no Windows runner, no PyInstaller staging) — that stays a
 manual local step.
 
 **Releasing** (so `electron-updater`/`updater.ts` can actually find new
@@ -639,7 +637,7 @@ assets *alongside* the installer — `gh release create v0.3.0
 existing installs never see the new version.
 
 To iterate without a full package build: `cd electron && npm run build && npx electron .`
-— this uses the `uv run analyze.py` dev path (needs `ffmpeg` on PATH) and reads/writes
+— this uses the `uv run analyze.py` dev path and reads/writes
 whatever's in your real OS userData dir for this app (`%APPDATA%/euphonia-electron/`
 on Windows, derived from `electron/package.json`'s `name`).
 
@@ -663,33 +661,12 @@ deployed by `.github/workflows/deploy-pages.yml` on every push to `main`
 (`gh api repos/Yuuzulight/Euphonia/pages -f build_type=workflow` turned Pages
 on; `vite.config.ts`'s existing `base: "./"` needed no changes for the
 project-page subpath). This is `dashboard-react` running **completely
-standalone** — no Electron, no server. Real Praat analysis, too, via a
-custom WASM build of `praat-parselmouth` rather than a from-scratch port —
-checked against the native desktop build on the same input audio and the
-numbers came out identical (see the feasibility write-up in session history
-for the how/why).
+standalone** with the shared NumPy analyzer under Pyodide.
 
 ```
-dashboard-react/public/wasm/
-  praat_parselmouth-...-pyemscripten_2026_0_wasm32.whl
-                             the custom WASM build (~15MB). Built via
-                             pyodide-build + emsdk in WSL2 — see "Rebuilding
-                             the WASM wheel" below if it ever needs redoing.
-  analysis_core.py           analyze.py's analyze() + analyze_register()
-                             pipelines, ported verbatim (same Praat calls,
-                             same parameters) so results are directly
-                             comparable to the desktop app's. Executed
-                             in-browser via Pyodide, not reimplemented in JS.
-dashboard-react/src/wasm/
-  pyodideEngine.ts           lazy-loads Pyodide + the wheel from a CDN
-                             (jsdelivr, version-pinned to match the wheel's
-                             ABI) + analysis_core.py; analyzeWav() runs both
-                             analysis passes in one Python round-trip.
-  wavEncode.ts                Web Audio API decode/resample/PCM16-WAV encode
-                             — replaces analyze.py's ffmpeg shell-out, since
-                             browsers can't spawn ffmpeg. Format-agnostic
-                             (decodeAudioData handles whatever codec the
-                             browser's MediaRecorder produced).
+dashboard-react/public/wasm/analysis_core.py   YIN, LPC, summaries and register
+dashboard-react/src/wasm/pyodideEngine.ts     Pyodide and NumPy from CDN
+dashboard-react/src/wasm/wavEncode.ts         Web Audio PCM16 conversion
 dashboard-react/src/browser/
   browserBridge.ts           implements the SAME EuphoniaBridge interface
                              the Electron preload script does (vg-bridge.ts)
@@ -722,28 +699,16 @@ absolute URL (`blob:`/`data:`/`http(s):`) and use it as-is when present,
 untouched otherwise. This is the only place browser mode required editing
 existing, previously-Electron-only-assumption code.
 
-**Rebuilding the WASM wheel** (only needed if `analyze.py`'s dependencies or
-Praat itself need to move forward): in WSL2 — `pip install pyodide-build`,
-`emsdk install`/`activate` (version from `pyodide config get
-emscripten_version`), `pip install cmake ninja` (avoids needing `apt`/sudo),
-clone `YannickJadoul/Parselmouth` with `--recursive`, `pyodide build` inside
-it. One real upstream bug was hit and patched: a stale hand-written `extern
-"C"` declaration in `praat/sys/HyperPage.cpp` was missing a parameter the
-`FORM` macro's real signature has — harmless for native linkers, a hard
-`wasm-ld` link failure. Fixed by adding the missing `Editor optionalEditor`
-parameter to both the declaration and its call site, matching every other
-`FORM`-generated function.
-
 **Known gaps vs. the desktop app**: Gemini key in `localStorage`, not
 OS-encrypted storage (documented above). No auto-update — refreshing the
 page always gets the latest deploy. No offline/PWA support yet, so the first
-load re-downloads Pyodide + the wheel (~28MB) each time a cache is cleared.
+load re-downloads Pyodide and NumPy each time a cache is cleared.
 
 ---
 
 ## File map
 
-- `analyze.py` — the analyzer (parselmouth). Standard metrics + register/phrasing detail.
+- analyze.py runs the shared NumPy analyzer.
 - `recordings.json` — source of truth.
 - `dashboard-react/`
   - `public/` — served data: `recordings.json`, `analysis/<id>.json`, `audio/`; **plus
@@ -791,8 +756,7 @@ load re-downloads Pyodide + the wheel (~28MB) each time a cache is cleared.
 - `electron/` — the desktop app. `src/` (see "Desktop app (Electron)" above for what
   each file does), `electron-builder.yml` (packaging config, incl. `publish`/
   `nsis.artifactName` for `electron-updater`), `resources/icon.ico` +
-  `resources/licenses/` (real, committed assets), `resources/ffmpeg/` (gitignored,
-  fetched manually — see the source URL comment in `electron-builder.yml`).
+  license resources listed in electron-builder.yml.
 - `scripts/` — `build_sidecar.py` (freezes `analyze.py` via PyInstaller),
   `_rthook_utf8_stdio.py` (a PyInstaller runtime hook fixing a Windows-only frozen-exe
   stdio encoding bug), `test_analyze_paths.py` + `test_protocol_paths.js` (the two
@@ -819,7 +783,7 @@ load re-downloads Pyodide + the wheel (~28MB) each time a cache is cleared.
   http://localhost:5173/. It fetches `public/*` at runtime (cache-busted), so new
   analyses show on refresh — no rebuild. `npm run build` = `tsc -b && vite build`.
 - **Run the desktop app (Electron dev):** `cd electron && npm install && npm run build
-  && npx electron .` — spawns `analyze.py` via `uv run` (needs `ffmpeg` on PATH), reads/
+  && npx electron .` — spawns `analyze.py` via `uv run`, reads/
   writes the real OS userData dir for this app. See "Desktop app (Electron)" above and
   the root `README.md` for the full packaging build (`electron-builder`).
 - **Screenshotting the live UI** (for `visual-iteration`): **Playwright** is a devDependency.
@@ -834,9 +798,9 @@ load re-downloads Pyodide + the wheel (~28MB) each time a cache is cleared.
   IDE's TS server often lags behind file moves; a restart clears it.
 - **Data flow:** `analyze.py` writes everything additively and idempotently per id. The
   React app never imports data statically — it fetches at runtime. Don't hardcode data.
-- **Register methodology** (in `analyze.py`): F0 contour via `Sound.to_pitch`; semitones =
+- **Register methodology** uses YIN for the F0 contour. Semitones =
   `12*log2(hz/100)` (perceptual; SD is reference-independent); phrase segmentation via
-  Praat `To TextGrid (silences)` on an Intensity object; per-frame position binned into
+  frame energy thresholding with per-frame position binned into
   phrase thirds; "landed in register" = mean offset pitch ≥ floor.
 - **`base: './'`** is set in `vite.config.ts`. Note: opening the built `dist/index.html`
   from `file://` won't work (browsers block `fetch` of the JSON) — use `npm run dev`/preview.

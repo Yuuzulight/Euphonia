@@ -1,12 +1,4 @@
-// Lazy-loaded Praat/parselmouth engine running fully client-side via
-// Pyodide/WebAssembly. Same analyze.py pitch/formant/voice-quality/intensity/
-// weight logic (see public/wasm/analysis_core.py, ported verbatim), same
-// Praat engine, verified numerically identical to the native desktop build
-// for the same input audio -- see the feasibility prototype writeup.
-//
-// This is the browser-mode equivalent of electron/src/sidecar.ts (which
-// spawns the frozen analyze.exe as a subprocess instead).
-
+// Shared NumPy analyzer hosted in Pyodide.
 import type { Register, RecordingDetail } from "../types";
 
 // Pyodide's own type declarations aren't installed as a dependency here (the
@@ -14,7 +6,6 @@ import type { Register, RecordingDetail } from "../types";
 interface PyodideInterface {
   version: string;
   loadPackage(names: string | string[]): Promise<void>;
-  pyimport(name: string): { install(pkgs: string[]): Promise<void> };
   runPython(code: string): unknown;
   runPythonAsync(code: string): Promise<unknown>;
   FS: { writeFile(path: string, data: Uint8Array): void };
@@ -27,7 +18,6 @@ declare global {
 
 const PYODIDE_VERSION = "314.0.3";
 const PYODIDE_CDN = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
-const WHEEL_URL = `${import.meta.env.BASE_URL}wasm/praat_parselmouth-0.5.0.dev0-cp314-cp314-pyemscripten_2026_0_wasm32.whl`;
 const CORE_PY_URL = `${import.meta.env.BASE_URL}wasm/analysis_core.py`;
 
 export type EngineStatus = "idle" | "loading" | "ready" | "error";
@@ -65,9 +55,7 @@ async function bootEngine(): Promise<PyodideInterface> {
     await loadScript(`${PYODIDE_CDN}pyodide.js`);
   }
   const pyodide = await window.loadPyodide!({ indexURL: PYODIDE_CDN });
-  await pyodide.loadPackage("micropip");
-  const micropip = pyodide.pyimport("micropip");
-  await micropip.install(["numpy", WHEEL_URL]);
+  await pyodide.loadPackage("numpy");
   const coreSrc = await (await fetch(CORE_PY_URL)).text();
   pyodide.runPython(coreSrc);
   setStatus("ready");
@@ -112,8 +100,8 @@ export async function analyzeWav(
   const pyodide = await getEngine();
   pyodide.FS.writeFile("/rec.wav", wavBytes);
   const resultJson = await pyodide.runPythonAsync(`
-import parselmouth, json
-sound = parselmouth.Sound("/rec.wav")
+import json
+sound = Sound("/rec.wav")
 metrics = analyze(sound)
 detail, register = analyze_register(sound, ${registerFloor})
 json.dumps({"metrics": metrics, "register": register, "detail": detail})
